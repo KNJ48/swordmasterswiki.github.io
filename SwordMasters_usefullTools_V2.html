@@ -1,0 +1,975 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Sword Masters IO 攻略</title>
+<style>
+  * { box-sizing: border-box; }
+  body { margin: 0; font-family: system-ui, -apple-system, "Segoe UI", "Hiragino Sans", "Noto Sans JP", sans-serif; background: #000000; color: #f2f2f2; line-height: 1.6; }
+  header { background: #000000; padding: 12px 16px; display: flex; flex-wrap: wrap; gap: 8px; align-items: center; justify-content: space-between; border-bottom: 1px solid #2a2a2a; position: sticky; top: 0; z-index: 5; }
+  header h1 { font-size: 1.05rem; margin: 0; color: #ffffff; letter-spacing: .04em; }
+  nav { display: flex; flex-wrap: wrap; gap: 6px; }
+  button, .btn { background: #000000; color: #f2f2f2; border: 1px solid #3a3a3a; border-radius: 6px; padding: 6px 12px; cursor: pointer; font-size: 0.88rem; font-family: inherit; transition: border-color .15s, background .15s; }
+  button:hover, .btn:hover { border-color: #ffffff; }
+  nav button.active { background: #ffffff; color: #000000; border-color: #ffffff; font-weight: bold; }
+  .btn.primary { background: #ffffff; color: #000000; border-color: #ffffff; font-weight: bold; }
+  main { max-width: 1000px; margin: 0 auto; padding: 16px; }
+  section.page { display: none; }
+  section.page.active { display: block; }
+  .card { background: #0b0b0b; border: 1px solid #262626; border-radius: 12px; padding: 16px; margin-bottom: 16px; }
+  .card h2 { margin: 0 0 10px; font-size: 1.05rem; color: #ffffff; border-bottom: 1px solid #ffffff; padding-bottom: 6px; letter-spacing: .02em; }
+  .card h3 { margin: 14px 0 6px; font-size: 0.92rem; color: #bdbdbd; }
+  .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 12px; }
+  label { display: block; font-size: 0.85rem; color: #9a9a9a; margin-bottom: 4px; }
+  input, select, textarea { width: 100%; background: #000000; color: #f2f2f2; border: 1px solid #3a3a3a; border-radius: 6px; padding: 8px; font-size: 0.95rem; font-family: inherit; }
+  input:focus, select:focus, textarea:focus { outline: none; border-color: #ffffff; }
+  .row { display: flex; justify-content: space-between; gap: 12px; padding: 7px 0; border-bottom: 1px dashed #262626; }
+  .row span:first-child { color: #9a9a9a; }
+  .row b { text-align: right; color: #ffffff; }
+  .note { font-size: 0.8rem; color: #7a7a7a; margin-top: 8px; }
+  .warn { font-size: 0.85rem; color: #ffffff; background: #111111; border-left: 3px solid #ffffff; border-radius: 8px; padding: 10px 12px; margin-bottom: 16px; }
+  .diff-pos { color: #7dff9b; } .diff-neg { color: #ff7d7d; }
+  table { width: 100%; border-collapse: collapse; font-size: 0.84rem; }
+  th, td { text-align: left; padding: 7px 8px; border-bottom: 1px solid #1f1f1f; white-space: nowrap; }
+  th { color: #9a9a9a; font-weight: normal; }
+  td.wrap { white-space: normal; min-width: 150px; }
+  .r-Common { color: #8a8a8a; } .r-Rare { color: #d0d0d0; font-weight: bold; } .r-Epic { color: #ffffff; font-weight: bold; text-decoration: underline; } .r-Legendary { color: #ffffff; font-weight: bold; }
+  .tag { display: inline-block; font-size: 0.72rem; background: #ffffff; color: #000000; border-radius: 4px; padding: 1px 6px; margin-left: 4px; vertical-align: middle; }
+  .good { color: #7dff9b; } .bad { color: #ff7d7d; } .mid { color: #d0d0d0; }
+  .verdict { font-size: 1.1rem; font-weight: bold; margin-top: 10px; padding: 8px 12px; border: 1px solid #ffffff; border-radius: 8px; color: #ffffff; }
+  #langOverlay, #profile { position: fixed; inset: 0; background: #000000; display: flex; flex-direction: column; align-items: center; justify-content: flex-start; gap: 16px; z-index: 10; padding: 24px 16px; overflow-y: auto; }
+  #langOverlay { justify-content: center; }
+  #langOverlay h1, #profile h1 { color: #ffffff; margin: 0; letter-spacing: .04em; }
+  #langOverlay .btn { font-size: 1.1rem; padding: 12px 28px; }
+  #profile .card { width: 100%; max-width: 680px; }
+  .hidden { display: none !important; }
+  .toolbar { display: flex; flex-wrap: wrap; gap: 8px; align-items: flex-end; }
+  .toolbar > div { flex: 1; min-width: 130px; }
+  .summary { font-size: 0.9rem; color: #9a9a9a; }
+  .btns { margin-top: 14px; display: flex; gap: 8px; justify-content: flex-end; flex-wrap: wrap; }
+  .chips { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; }
+  .chip { background: #000000; border: 1px solid #3a3a3a; border-radius: 6px; padding: 3px 8px; font-size: 0.85rem; }
+  .scroll { overflow-x: auto; }
+
+  /* 白基調（テーマ切替） */
+  body.light { background: #ffffff; color: #111111; }
+  body.light header { background: #ffffff; border-bottom: 1px solid #d6d6d6; }
+  body.light header h1 { color: #111111; }
+  body.light button, body.light .btn { background: #ffffff; color: #111111; border-color: #bdbdbd; }
+  body.light button:hover, body.light .btn:hover { border-color: #111111; }
+  body.light nav button.active, body.light .btn.primary { background: #111111; color: #ffffff; border-color: #111111; }
+  body.light .card { background: #fafafa; border-color: #e0e0e0; }
+  body.light .card h2 { color: #111111; border-bottom-color: #111111; }
+  body.light .card h3 { color: #444444; }
+  body.light label { color: #555555; }
+  body.light input, body.light select, body.light textarea { background: #ffffff; color: #111111; border-color: #bdbdbd; }
+  body.light input:focus, body.light select:focus, body.light textarea:focus { border-color: #111111; }
+  body.light .row { border-bottom-color: #e0e0e0; }
+  body.light .row span:first-child { color: #555555; }
+  body.light .row b { color: #111111; }
+  body.light .note { color: #777777; }
+  body.light .warn { background: #f2f2f2; color: #111111; border-left-color: #111111; }
+  body.light .diff-pos, body.light .good { color: #1a7f37; }
+  body.light .diff-neg, body.light .bad { color: #c62828; }
+  body.light .mid { color: #8a6d00; }
+  body.light th { color: #555555; }
+  body.light th, body.light td { border-bottom-color: #ececec; }
+  body.light .r-Common { color: #888888; }
+  body.light .r-Rare { color: #333333; }
+  body.light .r-Epic, body.light .r-Legendary { color: #000000; }
+  body.light .tag { background: #111111; color: #ffffff; }
+  body.light .verdict { color: #111111; border-color: #111111; }
+  body.light #langOverlay, body.light #profile { background: #ffffff; }
+  body.light #langOverlay h1, body.light #profile h1 { color: #111111; }
+  body.light .summary { color: #555555; }
+  body.light .chip { background: #ffffff; border-color: #bdbdbd; }
+  .theme-btn { font-size: 1rem; padding: 4px 10px; line-height: 1; }
+</style>
+</head>
+<body>
+
+<!-- 1. 言語選択 -->
+<div id="langOverlay">
+  <h1>Sword Masters IO 攻略</h1>
+  <p>言語を選んでください / Please choose a language</p>
+  <button class="btn primary" onclick="setLang('ja')">日本語</button>
+  <button class="btn primary" onclick="setLang('en')">English</button>
+</div>
+
+<!-- 2. プレイヤー情報 -->
+<div id="profile" class="hidden">
+  <h1 id="pTitle"></h1>
+  <div class="card">
+    <h3 style="margin-top:0" data-i18n="pBasic"></h3>
+    <div class="grid">
+      <div><label data-i18n="pName"></label><input id="p_name" type="text" maxlength="30"></div>
+      <div><label data-i18n="level"></label><input id="p_level" type="number" min="1" value="1"></div>
+      <div><label data-i18n="power"></label><input id="p_power" type="text" value="0"></div>
+      <div><label data-i18n="gold"></label><input id="p_gold" type="text" value="0"></div>
+    </div>
+
+    <h3 data-i18n="pSword"></h3>
+    <div class="grid">
+      <div style="grid-column: span 2"><label data-i18n="sword"></label><select id="p_sword"></select></div>
+      <div><label data-i18n="itemLv"></label><input id="p_slv" type="number" min="1" max="20" value="1"></div>
+      <div><label data-i18n="enchant"></label><select id="p_ench"></select></div>
+      <div><label data-i18n="enchantLv"></label><select id="p_elv"><option value="1">1</option><option value="2">2</option><option value="3">3</option></select></div>
+    </div>
+
+    <h3 data-i18n="pShield"></h3>
+    <div class="grid">
+      <div style="grid-column: span 2"><label data-i18n="shield"></label><select id="p_shield"></select></div>
+      <div><label data-i18n="itemLv"></label><input id="p_shlv" type="number" min="1" max="20" value="1"></div>
+    </div>
+
+    <h3 data-i18n="pPets"></h3>
+    <div class="grid">
+      <div><label data-i18n="pet"></label><select id="p_pet0"></select></div>
+      <div><label data-i18n="pet"></label><select id="p_pet1"></select></div>
+      <div><label data-i18n="pet"></label><select id="p_pet2"></select></div>
+    </div>
+    <div class="note" data-i18n="petNote"></div>
+
+    <h3 data-i18n="pArmor"></h3>
+    <div class="grid">
+      <div style="grid-column:1/-1"><label>防具セット · Armor set</label><select id="p_aset"></select></div>
+      <div><label data-i18n="slotHelmet"></label><select id="p_ah"></select></div>
+      <div><label data-i18n="slotChest"></label><select id="p_ac"></select></div>
+      <div><label data-i18n="slotShort"></label><select id="p_as"></select></div>
+      <div><label data-i18n="slotBoots"></label><select id="p_ab"></select></div>
+    </div>
+    <div class="note" data-i18n="armorNote"></div>
+    <div class="note" id="armorSum"></div>
+
+    <div class="note" style="margin-top:12px" data-i18n="pNote"></div>
+    <div class="btns">
+      <button class="btn" id="pCancel" onclick="closeProfile()"></button>
+      <button class="btn primary" onclick="saveProfile()" data-i18n="pSave"></button>
+    </div>
+  </div>
+</div>
+
+<header>
+  <h1>Sword Masters IO 攻略</h1>
+  <nav id="tabs"></nav>
+  <button id="themeBtn" class="theme-btn" onclick="toggleTheme()" title="Theme">◐</button>
+</header>
+
+<main>
+  <div class="warn" data-i18n="warn"></div>
+
+  <!-- 総合計算機 -->
+  <section class="page active" id="pg-calc">
+    <div class="card">
+      <h2 data-i18n="myInfo"></h2>
+      <div class="summary" id="profileSummary"></div>
+      <div style="margin-top:8px"><button onclick="openProfile(false)" data-i18n="pBtn"></button></div>
+    </div>
+    <div class="card">
+      <h2 data-i18n="equipTotal"></h2>
+      <div id="equipOut"></div>
+      <div class="note" data-i18n="sumNote"></div>
+    </div>
+    <div class="card">
+      <h2 data-i18n="playerCalc"></h2>
+      <div id="playerOut"></div>
+      <div class="note" data-i18n="hpNote"></div>
+    </div>
+    <div class="card">
+      <h2 data-i18n="compareTitle"></h2>
+      <div class="toolbar">
+        <div><label data-i18n="category"></label><select id="c_type" onchange="fillCalcItems();renderCalc()"></select></div>
+        <div style="flex:2"><label data-i18n="item"></label><select id="c_item" onchange="renderCalc()"></select></div>
+        <div><label data-i18n="itemLv"></label><input id="c_lv" type="number" min="1" max="20" value="1" oninput="renderCalc()"></div>
+      </div>
+      <div id="calcOut" style="margin-top:14px"></div>
+      <div class="note" data-i18n="lvNote"></div>
+    </div>
+  </section>
+
+  <!-- 放置＆狩場 -->
+  <section class="page" id="pg-idle">
+    <div class="card">
+      <h2 data-i18n="idleTitle"></h2>
+      <div class="toolbar">
+        <div style="flex:2"><label data-i18n="enemy"></label><select id="i_enemy" onchange="renderIdle()"></select></div>
+        <div><label>目的 · Goal</label><select id="i_mode" onchange="renderIdle()">
+          <option value="time">放置時間 · Idle time</option>
+          <option value="kills">討伐数 · Kills</option>
+          <option value="level">目標Lv · Target level</option>
+          <option value="item">狙う剣・盾 · Target item</option>
+        </select></div>
+        <div id="wrap_time"><label data-i18n="idleHours"></label><input id="i_hours" type="number" min="0" step="0.5" value="8" oninput="renderIdle()"></div>
+        <div id="wrap_kills" style="display:none"><label>討伐数 · Kills</label><input id="i_kills" type="number" min="0" value="100" oninput="renderIdle()"></div>
+        <div id="wrap_level" style="display:none"><label>目標Lv · Target level</label><input id="i_target" type="number" min="1" value="10" oninput="renderIdle()"></div>
+        <div id="wrap_item" style="flex:2;display:none"><label>狙う剣・盾（この敵のドロップ） · Target item</label><select id="i_drop" onchange="renderIdle()"></select></div>
+        <div><label data-i18n="startLevel"></label><input id="i_level" type="number" min="1" value="1" oninput="renderIdle()"></div>
+        <div><label data-i18n="startXp"></label><input id="i_xp" type="text" value="0" oninput="renderIdle()"></div>
+      </div>
+      <div id="idleOut" style="margin-top:14px"></div>
+      <div class="note" data-i18n="idleNote"></div>
+    </div>
+  </section>
+
+  <!-- 模擬ガチャ -->
+  <section class="page" id="pg-gacha">
+    <div class="card">
+      <h2 data-i18n="gachaEgg"></h2>
+      <div class="toolbar">
+        <div><label data-i18n="eggWorld"></label><select id="g_egg_world" onchange="fillEggPets()"></select></div>
+        <div><label data-i18n="pulls"></label><select id="g_egg_n"><option>1</option><option selected>10</option><option>100</option><option>1000</option></select></div>
+        <div><button class="btn primary" onclick="runEgg()" data-i18n="pull"></button></div>
+      </div>
+      <div id="eggOut" class="chips"></div>
+    </div>
+    <div class="card">
+      <h2 data-i18n="gachaDrop"></h2>
+      <div class="toolbar">
+        <div style="flex:2"><label data-i18n="item"></label><select id="g_drop_item"></select></div>
+        <div><label data-i18n="pulls"></label><select id="g_drop_n"><option>1</option><option selected>10</option><option>100</option><option>1000</option></select></div>
+        <div><button class="btn primary" onclick="runDrop()" data-i18n="pull"></button></div>
+      </div>
+      <div id="dropOut" class="chips"></div>
+      <div class="note" data-i18n="gachaNote"></div>
+    </div>
+  </section>
+
+  <!-- トレード -->
+  <section class="page" id="pg-trade">
+    <div class="card">
+      <h2 data-i18n="tradeTitle"></h2>
+      <div class="toolbar">
+        <div style="flex:2"><label>査定する武器・盾 · Item to appraise</label><select id="t_item" onchange="renderTrade()"></select></div>
+        <div><label data-i18n="quantity"></label><input id="t_qty" type="number" min="1" value="1" oninput="renderTrade()"></div>
+        <div><label data-i18n="tLevel"></label><input id="t_lv" type="number" min="1" max="20" value="1" oninput="renderTrade()"></div>
+      </div>
+      <div class="toolbar" style="margin-top:8px">
+        <div><label data-i18n="enchant"></label><select id="t_ench" onchange="renderTrade()"></select></div>
+        <div><label>単位 · Unit</label><select id="t_unit" onchange="renderTrade()"><option value="power">パワー · Power</option><option value="gold">ゴールド · Gold</option></select></div>
+        <div style="flex:2"><label data-i18n="offer"></label><input id="t_offer" type="text" value="0" oninput="renderTrade()"></div>
+      </div>
+      <div id="tradeOut" style="margin-top:12px"></div>
+      <div class="note" data-i18n="tradeNote"></div>
+    </div>
+  </section>
+
+  <!-- 強化 -->
+  <section class="page" id="pg-upgrade">
+    <div class="card">
+      <h2 data-i18n="upgradeTitle"></h2>
+      <div class="toolbar">
+        <div style="flex:2"><label data-i18n="item"></label><select id="u_item" onchange="renderUpgrade()"></select></div>
+        <div><label data-i18n="fromLv"></label><input id="u_from" type="number" min="1" max="20" value="1" oninput="renderUpgrade()"></div>
+        <div><label data-i18n="toLv"></label><input id="u_to" type="number" min="1" max="20" value="5" oninput="renderUpgrade()"></div>
+      </div>
+      <div id="upgradeOut" style="margin-top:12px"></div>
+      <div class="note" data-i18n="upgradeNote"></div>
+    </div>
+  </section>
+
+  <!-- 図鑑 -->
+  <section class="page" id="pg-dex">
+    <div class="card">
+      <h2 data-i18n="dexTitle"></h2>
+      <div class="toolbar">
+        <div><label data-i18n="category"></label><select id="d_cat" onchange="renderDex()"></select></div>
+        <div><label data-i18n="world"></label><select id="d_world" onchange="renderDex()"></select></div>
+        <div style="flex:2"><label data-i18n="search"></label><input id="d_search" type="text" oninput="renderDex()"></div>
+      </div>
+      <div class="scroll" style="margin-top:12px"><table><thead id="dexHead"></thead><tbody id="dexBody"></tbody></table></div>
+      <div class="note" data-i18n="dexNote"></div>
+    </div>
+    <div class="card">
+      <h2 data-i18n="notesTitle"></h2>
+      <textarea id="notes" rows="8" oninput="store.set('sm17_notes', this.value)"></textarea>
+    </div>
+  </section>
+</main>
+
+<footer class="credit" style="max-width:1100px;margin:24px auto 0;padding:0 16px 24px;font-size:0.8rem;color:#888;line-height:1.7">
+  <div>攻撃速度の式は、oettaM123（Hugging Face: Sword Masters Optimizer の Formulas ページ）を参考にしています。感謝します。<br>Attack speed formula is referenced from oettaM123's Sword Masters Optimizer (Formulas page). Thank you.</div>
+  <div style="margin-top:4px">武器・盾などのデータは、公開wikiなどを参考にしています。</div>
+</footer>
+
+<script>
+/* ==========================================================
+   データ（武器・盾・ペット・防具・敵・交易・精錬・鉱石）
+   ========================================================== */
+const DB = {"weapons": [{"world": "Orkland", "name": "Old Sword", "attack": "10", "hp": "0", "gold": "0.25", "absorb": "0", "chance": "25%", "rarity": "Common", "drop": "Roundhead", "sell": "50"}, {"world": "Orkland", "name": "Orc Sword", "attack": "15", "hp": "0.25", "gold": "0.25", "absorb": "0", "chance": "20%", "rarity": "Common", "drop": "Roundhead, Forest Orc", "sell": "100"}, {"world": "Orkland", "name": "Double-Edged Sword", "attack": "100", "hp": "0.5", "gold": "0", "absorb": "0", "chance": "15%", "rarity": "Rare", "drop": "Forest Orc, Bonechewer", "sell": "5K"}, {"world": "Orkland", "name": "Spiked Sword", "attack": "250", "hp": "0.75", "gold": "0.5", "absorb": "0", "chance": "10%", "rarity": "Rare", "drop": "Bonechewer", "sell": "10K"}, {"world": "Orkland", "name": "Dead Man's Sword", "attack": "3K", "hp": "1.5", "gold": "1.5", "absorb": "0", "chance": "3%", "rarity": "Epic", "drop": "Bonechewer", "sell": "100K"}, {"world": "Sugarland", "name": "Machete Sword", "attack": "750", "hp": "1", "gold": "0.75", "absorb": "0", "chance": "20%", "rarity": "Common", "drop": "Cocoa Guardian", "sell": "500"}, {"world": "Sugarland", "name": "Scimitar Claw", "attack": "1K", "hp": "1.25", "gold": "1", "absorb": "1K", "chance": "15%", "rarity": "Common", "drop": "Cocoa Guardian, Chocolate Knight", "sell": "5K"}, {"world": "Sugarland", "name": "Morbid Will", "attack": "2K", "hp": "1.75", "gold": "1.25", "absorb": "1.5K", "chance": "8%", "rarity": "Rare", "drop": "Chocolate Knight, Mallowbeast", "sell": "25K"}, {"world": "Sugarland", "name": "Inferno Claw", "attack": "3K", "hp": "2", "gold": "1.5", "absorb": "1.75K", "chance": "4%", "rarity": "Rare", "drop": "Mallowbeast", "sell": "50K"}, {"world": "Sugarland", "name": "Burned Spikeblade", "attack": "15K", "hp": "3", "gold": "3", "absorb": "3K", "chance": "1%", "rarity": "Epic", "drop": "Mallowbeast", "sell": "500K"}, {"world": "Iceworld", "name": "Icebreaker", "attack": "5K", "hp": "2.5", "gold": "2", "absorb": "2K", "chance": "50%", "rarity": "Common", "drop": "Ice King", "sell": "10K"}, {"world": "Iceworld", "name": "Frostbite", "attack": "7.5K", "hp": "3", "gold": "3", "absorb": "2.5K", "chance": "35%", "rarity": "Common", "drop": "Ice King", "sell": "30K"}, {"world": "Iceworld", "name": "Froststeel", "attack": "10K", "hp": "2.75", "gold": "3", "absorb": "3K", "chance": "20%", "rarity": "Rare", "drop": "Ice King", "sell": "60K"}, {"world": "Iceworld", "name": "Frostfang", "attack": "15K", "hp": "3", "gold": "3.5", "absorb": "4K", "chance": "12%", "rarity": "Rare", "drop": "Ice King", "sell": "10K"}, {"world": "Iceworld", "name": "Winter's Wrath", "attack": "500K", "hp": "5", "gold": "5", "absorb": "15K", "chance": "1%", "rarity": "Epic", "drop": "Ice King", "sell": "1M"}, {"world": "Desertland", "name": "Sandstrike", "attack": "25K", "hp": "3.25", "gold": "3.75", "absorb": "10K", "chance": "25%", "rarity": "Common", "drop": "Spiked Tortoise", "sell": "20K"}, {"world": "Desertland", "name": "Duneslicer", "attack": "40K", "hp": "3.5", "gold": "3.5", "absorb": "15K", "chance": "20%", "rarity": "Common", "drop": "Spiked Tortoise", "sell": "30K"}, {"world": "Desertland", "name": "Sandslasher", "attack": "60K", "hp": "3.5", "gold": "3", "absorb": "100K", "chance": "15%", "rarity": "Rare", "drop": "Cursed Stone, Mummy", "sell": "50K"}, {"world": "Desertland", "name": "Sunfire", "attack": "85K", "hp": "3.5", "gold": "3.75", "absorb": "250K", "chance": "7%", "rarity": "Rare", "drop": "Mummy", "sell": "75K"}, {"world": "Desertland", "name": "Emberwraith", "attack": "1M", "hp": "6", "gold": "6", "absorb": "1M", "chance": "0.25%", "rarity": "Epic", "drop": "Mummy", "sell": "500K"}, {"world": "Netherland", "name": "Blade of Sorrow", "attack": "100K", "hp": "4", "gold": "3.75", "absorb": "0", "chance": "35%", "rarity": "Common", "drop": "Giant Moai", "sell": "100K"}, {"world": "Netherland", "name": "Flame Heart", "attack": "150K", "hp": "4.25", "gold": "3.75", "absorb": "750K", "chance": "30%", "rarity": "Common", "drop": "Giant Moai, Lava Rock", "sell": "200K"}, {"world": "Netherland", "name": "Darkblade", "attack": "200K", "hp": "4.5", "gold": "4", "absorb": "1M", "chance": "20%", "rarity": "Rare", "drop": "Giant Moai, Lava Rock, Nether Lord", "sell": "500K"}, {"world": "Netherland", "name": "Fatecutter", "attack": "250K", "hp": "4.75", "gold": "4", "absorb": "2M", "chance": "10%", "rarity": "Rare", "drop": "Nether Lord", "sell": "1M"}, {"world": "Netherland", "name": "Devil's Blade", "attack": "10M", "hp": "6", "gold": "4", "absorb": "3M", "chance": "0.01%", "rarity": "Epic", "drop": "Nether Lord", "sell": "100M"}, {"world": "Heaven", "name": "Spear of Zeus", "attack": "15M", "hp": "0", "gold": "0", "absorb": "0", "chance": "1%", "rarity": "Epic", "drop": "Zeus", "sell": "3B"}, {"world": "Aqualand", "name": "Coral Blade", "attack": "5M", "hp": "5", "gold": "4", "absorb": "2.5M", "chance": "20%", "rarity": "Common", "drop": "Crokora, Hydrino", "sell": "2M"}, {"world": "Aqualand", "name": "Spiked Moss", "attack": "12M", "hp": "5.5", "gold": "4.25", "absorb": "4M", "chance": "7%", "rarity": "Rare", "drop": "Hydrino, Temple Guardian", "sell": "5M"}, {"world": "Aqualand", "name": "Guardian's Spear", "attack": "50M", "hp": "6", "gold": "4.5", "absorb": "6M", "chance": "0.0001%", "rarity": "Epic", "drop": "Temple Guardian", "sell": "3B"}, {"world": "Spaceland", "name": "Starfire Blade", "attack": "50M", "hp": "5.75", "gold": "4.5", "absorb": "5M", "chance": "25%", "rarity": "Common", "drop": "Bouugo, Anaxion", "sell": "7M"}, {"world": "Spaceland", "name": "Nova Blade", "attack": "70M", "hp": "6.5", "gold": "4.5", "absorb": "5M", "chance": "7%", "rarity": "Rare", "drop": "Anaxion, Xenomor", "sell": "10M"}, {"world": "Spaceland", "name": "Cosmic Blade", "attack": "100M", "hp": "6", "gold": "8", "absorb": "12M", "chance": "0.00001%", "rarity": "Epic", "drop": "Xenomor", "sell": "5B"}, {"world": "Dragon World", "name": "Dragon's Teeth", "attack": "90M", "hp": "7", "gold": "5", "absorb": "8M", "chance": "1%", "rarity": "Rare", "drop": "Dragon Guardian", "sell": "1B"}, {"world": "Dragon World", "name": "Dragon's Poison", "attack": "200M", "hp": "9", "gold": "7", "absorb": "12M", "chance": "1%", "rarity": "Epic", "drop": "Dragon", "sell": "50B"}, {"world": "Death World", "name": "Netherite Blade", "attack": "500M", "hp": "8", "gold": "10", "absorb": "20M", "chance": "5%", "rarity": "Rare", "drop": "Reaper", "sell": "8B"}, {"world": "Death World", "name": "Death's Scythe", "attack": "1B", "hp": "12", "gold": "12", "absorb": "80M", "chance": "1%", "rarity": "Epic", "drop": "Reaper", "sell": "200B"}, {"world": "Asgard", "name": "Einherjar's Blade", "attack": "800M", "hp": "10", "gold": "10", "absorb": "70M", "chance": "-", "rarity": "Common", "drop": "Thrones, Seraphim", "sell": "150B"}, {"world": "Asgard", "name": "Runebreaker", "attack": "1.5B", "hp": "11", "gold": "11", "absorb": "100M", "chance": "10%", "rarity": "Rare", "drop": "Seraphim, The Rival", "sell": "250B"}, {"world": "Asgard", "name": "Solbrand", "attack": "2B", "hp": "15", "gold": "16", "absorb": "150M", "chance": "1%", "rarity": "Epic", "drop": "The Rival", "sell": "800B"}, {"world": "Godyard", "name": "Graveborn Edge", "attack": "1.4B", "hp": "11", "gold": "11", "absorb": "100M", "chance": "25%", "rarity": "Common", "drop": "Wargmaw", "sell": "250B"}, {"world": "Godyard", "name": "Deadmourne", "attack": "3B", "hp": "13", "gold": "13", "absorb": "200M", "chance": "10%", "rarity": "Rare", "drop": "Lornblade", "sell": "500B"}, {"world": "Godyard", "name": "Soulkeeper's Blade", "attack": "4B", "hp": "17", "gold": "18", "absorb": "250M", "chance": "1%", "rarity": "Epic", "drop": "Mordolith", "sell": "1.4T"}, {"world": "Elf合成", "name": "Dragon's Devil", "attack": "6B", "hp": "15", "gold": "15", "absorb": "120M", "chance": "40%〜80%", "rarity": "Legendary", "drop": "合成(Dragon's Poison Lv5×10)", "sell": "700B"}, {"world": "Elf合成", "name": "Divinity Edge", "attack": "9B", "hp": "20", "gold": "20", "absorb": "300M", "chance": "40%〜80%", "rarity": "Legendary", "drop": "合成(Solbrand Lv5×10)", "sell": "2.5T"}, {"world": "Elf合成", "name": "Last Horizon", "attack": "12B", "hp": "23", "gold": "23", "absorb": "400M", "chance": "40%〜80%", "rarity": "Legendary", "drop": "合成(Soulkeeper's Blade Lv5×10)", "sell": "3.5T"}], "shields": [{"world": "Orkland", "name": "Wooden Shield", "absorb": "100", "attack": "0", "hp": "0", "gold": "0", "chance": "25%", "rarity": "Common", "drop": "Roundhead, Forest Orc", "sell": "200"}, {"world": "Orkland", "name": "Iron Shield", "absorb": "250", "attack": "0", "hp": "0", "gold": "0.25", "chance": "20%", "rarity": "Common", "drop": "Forest Orc", "sell": "1K"}, {"world": "Orkland", "name": "Elite Shield", "absorb": "500", "attack": "0.25", "hp": "0", "gold": "0", "chance": "15%", "rarity": "Rare", "drop": "Forest Orc, Bonechewer", "sell": "2K"}, {"world": "Orkland", "name": "Warrior's Shield", "absorb": "750", "attack": "0", "hp": "0.25", "gold": "0.25", "chance": "10%", "rarity": "Rare", "drop": "Bonechewer", "sell": "20K"}, {"world": "Orkland", "name": "Shield of the Kingdom", "absorb": "3K", "attack": "0", "hp": "2", "gold": "2", "chance": "2%", "rarity": "Epic", "drop": "Bonechewer", "sell": "100K"}, {"world": "Sugarland", "name": "Sweetguard", "absorb": "2K", "attack": "0", "hp": "0.5", "gold": "0.25", "chance": "24%", "rarity": "Common", "drop": "Cocoa Guardian, Chocolate Knight", "sell": "5K"}, {"world": "Sugarland", "name": "Warden's Shield", "absorb": "3K", "attack": "0", "hp": "0.75", "gold": "0.5", "chance": "18%", "rarity": "Common", "drop": "Chocolate Knight", "sell": "10K"}, {"world": "Sugarland", "name": "Light Barrier", "absorb": "5K", "attack": "0", "hp": "1", "gold": "0.75", "chance": "14%", "rarity": "Rare", "drop": "Chocolate Knight", "sell": "20K"}, {"world": "Sugarland", "name": "Obsidian Canny", "absorb": "7K", "attack": "0", "hp": "1.5", "gold": "1", "chance": "7%", "rarity": "Rare", "drop": "Mallowbeast", "sell": "50K"}, {"world": "Sugarland", "name": "Dead Guard's Shield", "absorb": "15K", "attack": "0.5", "hp": "3", "gold": "3", "chance": "3%", "rarity": "Epic", "drop": "Mallowbeast", "sell": "500K"}, {"world": "Iceworld", "name": "Snowfall Defender", "absorb": "8K", "attack": "0", "hp": "2", "gold": "1.5", "chance": "50%", "rarity": "Common", "drop": "Ice King", "sell": "10K"}, {"world": "Iceworld", "name": "Arctic Ward", "absorb": "10K", "attack": "0", "hp": "1.5", "gold": "1", "chance": "35%", "rarity": "Common", "drop": "Ice King", "sell": "15K"}, {"world": "Iceworld", "name": "Icy Rampart", "absorb": "12K", "attack": "0", "hp": "2", "gold": "1.5", "chance": "15%", "rarity": "Rare", "drop": "Ice King", "sell": "30K"}, {"world": "Iceworld", "name": "Frozen Fortress", "absorb": "15K", "attack": "0", "hp": "2.25", "gold": "3", "chance": "7%", "rarity": "Rare", "drop": "Ice King", "sell": "60K"}, {"world": "Iceworld", "name": "Winter's Wrathguard", "absorb": "50K", "attack": "1", "hp": "4", "gold": "5", "chance": "1%", "rarity": "Epic", "drop": "Ice King", "sell": "1M"}, {"world": "Desertland", "name": "Sunshield", "absorb": "25K", "attack": "0", "hp": "2.5", "gold": "3", "chance": "25%", "rarity": "Common", "drop": "Spiked Tortoise, Cursed Stone", "sell": "70K"}, {"world": "Desertland", "name": "Barbed Sunward", "absorb": "35K", "attack": "0.25", "hp": "2.75", "gold": "2.5", "chance": "20%", "rarity": "Common", "drop": "Cursed Stone", "sell": "80K"}, {"world": "Desertland", "name": "Sunshroud", "absorb": "50K", "attack": "0", "hp": "3", "gold": "2", "chance": "15%", "rarity": "Rare", "drop": "Cursed Stone, Mummy", "sell": "100K"}, {"world": "Desertland", "name": "Sandstone Shield", "absorb": "70K", "attack": "0.25", "hp": "3", "gold": "2.25", "chance": "5%", "rarity": "Rare", "drop": "Mummy", "sell": "120K"}, {"world": "Desertland", "name": "Emberwraith Shield", "absorb": "500K", "attack": "0", "hp": "3.25", "gold": "2.5", "chance": "0.1%", "rarity": "Epic", "drop": "Mummy", "sell": "500K"}, {"world": "Netherland", "name": "Hell Shield", "absorb": "250K", "attack": "0", "hp": "3.5", "gold": "2.5", "chance": "20%", "rarity": "Common", "drop": "Giant Moai, Lava Rock", "sell": "100K"}, {"world": "Netherland", "name": "Shield of Fire", "absorb": "300K", "attack": "0", "hp": "3.75", "gold": "2.25", "chance": "15%", "rarity": "Common", "drop": "Giant Moai, Lava Rock", "sell": "200K"}, {"world": "Netherland", "name": "Fire Rampart", "absorb": "600K", "attack": "0", "hp": "4", "gold": "2.5", "chance": "10%", "rarity": "Rare", "drop": "Nether Lord", "sell": "300K"}, {"world": "Netherland", "name": "Infernal Protection", "absorb": "1M", "attack": "0", "hp": "4.25", "gold": "2.25", "chance": "1%", "rarity": "Rare", "drop": "Nether Lord", "sell": "400K"}, {"world": "Netherland", "name": "Lord of Hell", "absorb": "3M", "attack": "0.5", "hp": "5", "gold": "6", "chance": "0.01%", "rarity": "Epic", "drop": "Nether Lord", "sell": "100M"}, {"world": "Aqualand", "name": "Steel Shield", "absorb": "1M", "attack": "0", "hp": "4.5", "gold": "2", "chance": "20%", "rarity": "Common", "drop": "Crokora, Hydrino", "sell": "1M"}, {"world": "Aqualand", "name": "Hardened Moss", "absorb": "2.5M", "attack": "0", "hp": "5", "gold": "2.25", "chance": "1%", "rarity": "Rare", "drop": "Temple Guardian", "sell": "10M"}, {"world": "Aqualand", "name": "Guardian's Shield", "absorb": "4M", "attack": "1", "hp": "6", "gold": "5", "chance": "0.01%", "rarity": "Epic", "drop": "Temple Guardian", "sell": "500M"}, {"world": "Spaceland", "name": "Nebula Shield", "absorb": "3M", "attack": "0", "hp": "5", "gold": "2.5", "chance": "25%", "rarity": "Common", "drop": "Bouugo, Anaxion", "sell": "2M"}, {"world": "Spaceland", "name": "Starburst Shield", "absorb": "6M", "attack": "0", "hp": "6", "gold": "3", "chance": "3%", "rarity": "Rare", "drop": "Anaxion, Xenomor", "sell": "50M"}, {"world": "Spaceland", "name": "Lunar Shield", "absorb": "10M", "attack": "1.5", "hp": "6", "gold": "6", "chance": "0.0001%", "rarity": "Epic", "drop": "Xenomor", "sell": "2B"}, {"world": "Dragon World", "name": "Dragon's Shell", "absorb": "6M", "attack": "1", "hp": "8", "gold": "3", "chance": "1%", "rarity": "Rare", "drop": "Dragon Guardian", "sell": "1B"}, {"world": "Dragon World", "name": "Dragon's Anger", "absorb": "10M", "attack": "2", "hp": "12", "gold": "10", "chance": "1%", "rarity": "Epic", "drop": "Dragon", "sell": "50B"}, {"world": "Death World", "name": "Death's Shield", "absorb": "300M", "attack": "4", "hp": "13", "gold": "13", "chance": "1%", "rarity": "Epic", "drop": "Reaper", "sell": "50B"}, {"world": "Asgard", "name": "Einherjar's Guard", "absorb": "12M", "attack": "1.75", "hp": "6.5", "gold": "6.5", "chance": "-", "rarity": "Common", "drop": "Thrones, Seraphim", "sell": "2.5B"}, {"world": "Asgard", "name": "Runeguard", "absorb": "100M", "attack": "2.5", "hp": "10", "gold": "10", "chance": "-", "rarity": "Rare", "drop": "Seraphim", "sell": "50B"}, {"world": "Asgard", "name": "Sunward Bulwark", "absorb": "2B", "attack": "5", "hp": "15", "gold": "15", "chance": "-", "rarity": "Epic", "drop": "The Rival", "sell": "300B"}, {"world": "Godyard", "name": "Crackshield", "absorb": "20M", "attack": "2", "hp": "8", "gold": "8", "chance": "25%", "rarity": "Common", "drop": "Wargmaw", "sell": "5B"}, {"world": "Godyard", "name": "Tombplate", "absorb": "150M", "attack": "3", "hp": "12", "gold": "12", "chance": "10%", "rarity": "Rare", "drop": "Lornblade", "sell": "100B"}, {"world": "Godyard", "name": "Sealguard", "absorb": "3B", "attack": "6.5", "hp": "17", "gold": "17", "chance": "1%", "rarity": "Epic", "drop": "Mordolith", "sell": "750B"}, {"world": "Elf合成", "name": "Dragon's Soul", "absorb": "1B", "attack": "6", "hp": "15", "gold": "15", "chance": "40%〜80%", "rarity": "Legendary", "drop": "合成(Dragon's Anger Lv5×10)", "sell": "400B"}, {"world": "Elf合成", "name": "Asgardian Aegis", "absorb": "10B", "attack": "9", "hp": "20", "gold": "20", "chance": "40%〜80%", "rarity": "Legendary", "drop": "合成(Sunward Bulwark Lv5×10)", "sell": "2.5T"}, {"world": "Elf合成", "name": "Final Bastion", "absorb": "14B", "attack": "18", "hp": "23", "gold": "21", "chance": "40%〜80%", "rarity": "Legendary", "drop": "合成(Sealguard Lv5×10)", "sell": "3T"}], "pets": [{"world": "Orkland", "name": "Piggie", "rarity": "Common", "gold": "0.25", "power": "0", "speed": "0", "cost": "1K Gold (広告500)", "chance": "84%", "sell": "100"}, {"world": "Orkland", "name": "Chicko", "rarity": "Common", "gold": "0.5", "power": "0.25", "speed": "0", "cost": "1K Gold (広告500)", "chance": "15%", "sell": "2K"}, {"world": "Orkland", "name": "Peppy", "rarity": "Epic", "gold": "2", "power": "1.5", "speed": "0.25", "cost": "1K Gold (広告500)", "chance": "1%", "sell": "10K"}, {"world": "Sugarland", "name": "Gumbear", "rarity": "Common", "gold": "0.75", "power": "0.5", "speed": "0", "cost": "50K Gold (広告25K)", "chance": "81%", "sell": "1K"}, {"world": "Sugarland", "name": "Croco", "rarity": "Common", "gold": "1", "power": "0.75", "speed": "0", "cost": "50K Gold (広告25K)", "chance": "18%", "sell": "5K"}, {"world": "Sugarland", "name": "Blue Axolotl", "rarity": "Epic", "gold": "3", "power": "3", "speed": "0.5", "cost": "50K Gold (広告25K)", "chance": "0.1%", "sell": "50K"}, {"world": "Iceworld", "name": "Fluffy", "rarity": "Common", "gold": "1.25", "power": "1", "speed": "0", "cost": "1M Power (広告500K)", "chance": "79%", "sell": "500K"}, {"world": "Iceworld", "name": "Sandy", "rarity": "Common", "gold": "1.5", "power": "1.25", "speed": "0", "cost": "1M Power (広告500K)", "chance": "20%", "sell": "1M"}, {"world": "Iceworld", "name": "Pengoo", "rarity": "Epic", "gold": "4", "power": "5", "speed": "0.25", "cost": "1M Power (広告500K)", "chance": "0.05%", "sell": "10M"}, {"world": "Desertland", "name": "Scorp", "rarity": "Common", "gold": "1.75", "power": "1.75", "speed": "0", "cost": "10M Gold (広告5M)", "chance": "87%", "sell": "5M"}, {"world": "Desertland", "name": "Kamel", "rarity": "Rare", "gold": "2", "power": "2.5", "speed": "0", "cost": "10M Gold (広告5M)", "chance": "12%", "sell": "10M"}, {"world": "Desertland", "name": "Leo", "rarity": "Epic", "gold": "5", "power": "6", "speed": "1", "cost": "10M Gold (広告5M)", "chance": "0.001%", "sell": "200M"}, {"world": "Netherland", "name": "Lava Slime", "rarity": "Common", "gold": "2.5", "power": "3", "speed": "0", "cost": "100M Power (広告50M)", "chance": "93%", "sell": "100K"}, {"world": "Netherland", "name": "Firebat", "rarity": "Rare", "gold": "2.75", "power": "3.5", "speed": "1", "cost": "100M Power (広告50M)", "chance": "6%", "sell": "500K"}, {"world": "Netherland", "name": "Phoenix", "rarity": "Epic", "gold": "7", "power": "8", "speed": "0.5", "cost": "100M Power (広告50M)", "chance": "0.0001%", "sell": "500M"}, {"world": "Aqualand", "name": "Nemo", "rarity": "Common", "gold": "3", "power": "3.5", "speed": "0", "cost": "1B Gold (広告500M)", "chance": "89%", "sell": "200K"}, {"world": "Aqualand", "name": "Sharkie", "rarity": "Rare", "gold": "3.5", "power": "4", "speed": "0", "cost": "1B Gold (広告500M)", "chance": "10%", "sell": "750K"}, {"world": "Aqualand", "name": "Octoo", "rarity": "Epic", "gold": "7.5", "power": "8.5", "speed": "0.5", "cost": "1B Gold (広告500M)", "chance": "0.0001%", "sell": "700M"}, {"world": "Spaceland", "name": "Fogo", "rarity": "Common", "gold": "3.75", "power": "4.25", "speed": "0", "cost": "10B Gold (広告5B)", "chance": "87%", "sell": "100M"}, {"world": "Spaceland", "name": "Purr", "rarity": "Rare", "gold": "4", "power": "4.5", "speed": "0", "cost": "10B Gold (広告5B)", "chance": "12%", "sell": "700M"}, {"world": "Spaceland", "name": "Xen", "rarity": "Epic", "gold": "10", "power": "10", "speed": "0.75", "cost": "10B Gold (広告5B)", "chance": "0.00001%", "sell": "20B"}, {"world": "Asgard", "name": "Mimic", "rarity": "Common", "gold": "4", "power": "4.5", "speed": "0", "cost": "1T Gold (広告500B)", "chance": "100% (実質約96%)", "sell": "1B"}, {"world": "Asgard", "name": "Triwulf", "rarity": "Rare", "gold": "4.25", "power": "4.75", "speed": "0", "cost": "1T Gold (広告500B)", "chance": "4%", "sell": "7B"}, {"world": "Asgard", "name": "Inferno", "rarity": "Epic", "gold": "10.25", "power": "10.25", "speed": "1", "cost": "1T Gold (広告500B)", "chance": "0.00001%", "sell": "200B"}, {"world": "Godyard", "name": "Ponyo", "rarity": "Common", "gold": "4.25", "power": "4.75", "speed": "0", "cost": "100T Gold (広告10連500T)", "chance": "95%", "sell": "1.5B"}, {"world": "Godyard", "name": "Chandy", "rarity": "Rare", "gold": "4.5", "power": "5", "speed": "0", "cost": "100T Gold (広告10連500T)", "chance": "4%", "sell": "10B"}, {"world": "Godyard", "name": "Runix", "rarity": "Epic", "gold": "12.5", "power": "13.5", "speed": "1.2", "cost": "100T Gold (広告10連500T)", "chance": "0.00001%", "sell": "300B"}, {"world": "XPet合成", "name": "XPeppy", "rarity": "Legendary", "gold": "13", "power": "12", "speed": "0.5", "cost": "Peppy×10 (+1QT)", "chance": "33% / 99%", "sell": "50B"}, {"world": "XPet合成", "name": "XAxolotl", "rarity": "Legendary", "gold": "15", "power": "13", "speed": "0.6", "cost": "Blue Axolotl×10 (+1QT)", "chance": "16.5% / 49.5%", "sell": "60B"}, {"world": "XPet合成", "name": "XPengoo", "rarity": "Legendary", "gold": "16.5", "power": "16", "speed": "0.75", "cost": "Pengoo×10 (+1QT)", "chance": "11% / 33%", "sell": "80B"}, {"world": "XPet合成", "name": "XLeo", "rarity": "Legendary", "gold": "18", "power": "17.5", "speed": "1.5", "cost": "Leo×10 (+1QT)", "chance": "8.25% / 24.75%", "sell": "80B"}, {"world": "XPet合成", "name": "XPhoenix", "rarity": "Legendary", "gold": "19.5", "power": "19", "speed": "0.8", "cost": "Phoenix×10 (+1QT)", "chance": "6.6% / 19.8%", "sell": "100B"}, {"world": "XPet合成", "name": "XOctoo", "rarity": "Legendary", "gold": "22", "power": "21", "speed": "0.9", "cost": "Octoo×10 (+1QT)", "chance": "5.5% / 16.5%", "sell": "130B"}, {"world": "XPet合成", "name": "XXen", "rarity": "Legendary", "gold": "24", "power": "23", "speed": "1", "cost": "Xen×10 (+1QT)", "chance": "4.71% / 14.14%", "sell": "150B"}, {"world": "XPet合成", "name": "XInferno", "rarity": "Legendary", "gold": "25", "power": "25", "speed": "1", "cost": "Inferno×10 (+1QT)", "chance": "4% / 12%", "sell": "1.5T"}, {"world": "XPet合成", "name": "XRunix", "rarity": "Legendary", "gold": "27.5", "power": "27.5", "speed": "1.35", "cost": "Runix×10 (+5QT)", "chance": "未解明", "sell": "未解明"}], "ores": [{"world": "Mine World", "name": "Coal（石炭）", "hp": "500B", "refine": "35%（1QTで70%）", "targets": "武器", "enchant": "Flame I〜III", "effect": "炎上による追加スリップダメージ"}, {"world": "Mine World", "name": "Emerald（エメラルド）", "hp": "2.5T", "refine": "27%（1QTで55%）", "targets": "盾", "enchant": "Thorns I〜III", "effect": "被弾時反射ダメージ（I:1% / II:2% / III:3%、高HPボスに有効）"}, {"world": "Mine World", "name": "Diamond（ダイヤ）", "hp": "10T", "refine": "20%（1QTで40%）", "targets": "武器・盾", "enchant": "Looting I〜III", "effect": "敵からの装備・鉱石ドロップ率アップ"}, {"world": "Mine World", "name": "Ruby（ルビー）", "hp": "10T", "refine": "12%（1QTで25%）", "targets": "武器", "enchant": "Freeze I〜III", "effect": "攻撃時に敵を凍結・足止め"}, {"world": "Mine World", "name": "Gold（金）", "hp": "25T", "refine": "10%（1QTで20%）", "targets": "盾", "enchant": "Fortune I〜III", "effect": "NPCの成功率アップ（Dwarf・Elf・Smelter・Enchanter等）"}], "armor": [{"world": "Orkland", "set": "Leather", "slot": "Helmet", "name": "Leather Bandana", "extraHealth": "100", "hpMulti": "0", "goldMulti": "0", "powerMulti": "0", "price": "500"}, {"world": "Orkland", "set": "Leather", "slot": "Chestplate", "name": "Leather Chestplate", "extraHealth": "200", "hpMulti": "0", "goldMulti": "0", "powerMulti": "0", "price": "1K"}, {"world": "Orkland", "set": "Leather", "slot": "Short", "name": "Leather Short", "extraHealth": "200", "hpMulti": "0", "goldMulti": "0", "powerMulti": "0", "price": "1K"}, {"world": "Orkland", "set": "Leather", "slot": "Boots", "name": "Leather Shoes", "extraHealth": "100", "hpMulti": "0", "goldMulti": "0", "powerMulti": "0", "price": "500"}, {"world": "Orkland", "set": "Iron", "slot": "Helmet", "name": "Iron Helmet", "extraHealth": "400", "hpMulti": "0", "goldMulti": "0.25", "powerMulti": "0", "price": "10K"}, {"world": "Orkland", "set": "Iron", "slot": "Chestplate", "name": "Iron Chestplate", "extraHealth": "600", "hpMulti": "0", "goldMulti": "0.25", "powerMulti": "0", "price": "15K"}, {"world": "Orkland", "set": "Iron", "slot": "Short", "name": "Iron Short", "extraHealth": "600", "hpMulti": "0", "goldMulti": "0.25", "powerMulti": "0.25", "price": "15K"}, {"world": "Orkland", "set": "Iron", "slot": "Boots", "name": "Iron Boots", "extraHealth": "250", "hpMulti": "0", "goldMulti": "0.25", "powerMulti": "0", "price": "10K"}, {"world": "Orkland", "set": "Golden", "slot": "Helmet", "name": "King's Crown", "extraHealth": "1K", "hpMulti": "0.75", "goldMulti": "0.5", "powerMulti": "0.25", "price": "100K Power"}, {"world": "Orkland", "set": "Golden", "slot": "Chestplate", "name": "Golden Chestplate", "extraHealth": "1.2K", "hpMulti": "0.25", "goldMulti": "0.5", "powerMulti": "0.25", "price": "50K Gold"}, {"world": "Orkland", "set": "Golden", "slot": "Short", "name": "Golden Short", "extraHealth": "1.2K", "hpMulti": "0.25", "goldMulti": "0.5", "powerMulti": "0.25", "price": "50K Gold"}, {"world": "Orkland", "set": "Golden", "slot": "Boots", "name": "Golden Boots", "extraHealth": "500", "hpMulti": "0", "goldMulti": "0.25", "powerMulti": "0.25", "price": "20K Gold"}, {"world": "Sugarland", "set": "Mallow", "slot": "Helmet", "name": "Sweetmallow", "extraHealth": "5K", "hpMulti": "0.5", "goldMulti": "0.5", "powerMulti": "0.5", "price": "50K Power"}, {"world": "Sugarland", "set": "Mallow", "slot": "Chestplate", "name": "Fluffymellow", "extraHealth": "4K", "hpMulti": "0.75", "goldMulti": "0.75", "powerMulti": "0.75", "price": "75K Power"}, {"world": "Sugarland", "set": "Mallow", "slot": "Short", "name": "Softmallow Short", "extraHealth": "6K", "hpMulti": "0.75", "goldMulti": "0.75", "powerMulti": "0.75", "price": "75K Power"}, {"world": "Sugarland", "set": "Mallow", "slot": "Boots", "name": "Soft Boots", "extraHealth": "3K", "hpMulti": "0.25", "goldMulti": "0.5", "powerMulti": "0.5", "price": "50K Power"}, {"world": "Sugarland", "set": "Choco", "slot": "Helmet", "name": "Chocohead", "extraHealth": "20K", "hpMulti": "1", "goldMulti": "0", "powerMulti": "1", "price": "100K"}, {"world": "Sugarland", "set": "Choco", "slot": "Chestplate", "name": "Chocoblock", "extraHealth": "14K", "hpMulti": "1.25", "goldMulti": "0.25", "powerMulti": "1", "price": "125K"}, {"world": "Sugarland", "set": "Choco", "slot": "Short", "name": "Chocoshort", "extraHealth": "25K", "hpMulti": "1.25", "goldMulti": "0.25", "powerMulti": "1", "price": "120K"}, {"world": "Sugarland", "set": "Choco", "slot": "Boots", "name": "Cake Boots", "extraHealth": "10K", "hpMulti": "0.75", "goldMulti": "0.25", "powerMulti": "0.75", "price": "100K"}, {"world": "Sugarland", "set": "Candy", "slot": "Helmet", "name": "Lollipop Helmet", "extraHealth": "50K", "hpMulti": "1.25", "goldMulti": "0.75", "powerMulti": "0.75", "price": "1M Power"}, {"world": "Sugarland", "set": "Candy", "slot": "Chestplate", "name": "Candyshell", "extraHealth": "40K", "hpMulti": "1.5", "goldMulti": "1", "powerMulti": "1", "price": "250K Gold"}, {"world": "Sugarland", "set": "Candy", "slot": "Short", "name": "Lollishort", "extraHealth": "60K", "hpMulti": "1.5", "goldMulti": "1", "powerMulti": "1", "price": "250K Gold"}, {"world": "Sugarland", "set": "Candy", "slot": "Boots", "name": "Candy Boots", "extraHealth": "20K", "hpMulti": "1", "goldMulti": "0.75", "powerMulti": "1", "price": "200K Gold"}, {"world": "Desertland", "set": "Cactus", "slot": "Helmet", "name": "Cactus Helmet", "extraHealth": "100K", "hpMulti": "1.75", "goldMulti": "0.75", "powerMulti": "0.75", "price": "20M"}, {"world": "Desertland", "set": "Cactus", "slot": "Chestplate", "name": "Spiked Shell", "extraHealth": "150K", "hpMulti": "2", "goldMulti": "1", "powerMulti": "1", "price": "25M"}, {"world": "Desertland", "set": "Cactus", "slot": "Short", "name": "Cactus Short", "extraHealth": "100K", "hpMulti": "1.75", "goldMulti": "1", "powerMulti": "1", "price": "25M"}, {"world": "Desertland", "set": "Cactus", "slot": "Boots", "name": "Cactus Boots", "extraHealth": "70K", "hpMulti": "1.25", "goldMulti": "1", "powerMulti": "1", "price": "20M"}, {"world": "Desertland", "set": "Bone", "slot": "Helmet", "name": "Bone Helmet", "extraHealth": "400K", "hpMulti": "2", "goldMulti": "0.75", "powerMulti": "0.75", "price": "100M"}, {"world": "Desertland", "set": "Bone", "slot": "Chestplate", "name": "Boneshell", "extraHealth": "500K", "hpMulti": "2.25", "goldMulti": "1", "powerMulti": "1.25", "price": "150M"}, {"world": "Desertland", "set": "Bone", "slot": "Short", "name": "Bone Short", "extraHealth": "500K", "hpMulti": "2", "goldMulti": "1", "powerMulti": "1", "price": "150M"}, {"world": "Desertland", "set": "Bone", "slot": "Boots", "name": "Bone Boots", "extraHealth": "250K", "hpMulti": "1.5", "goldMulti": "1", "powerMulti": "1", "price": "100M"}, {"world": "Desertland", "set": "Immortal", "slot": "Helmet", "name": "Immortal Helmet", "extraHealth": "800K", "hpMulti": "2.5", "goldMulti": "1", "powerMulti": "1", "price": "400M"}, {"world": "Desertland", "set": "Immortal", "slot": "Chestplate", "name": "Immortal Chestplate", "extraHealth": "1M", "hpMulti": "2.5", "goldMulti": "1", "powerMulti": "1.25", "price": "500M"}, {"world": "Desertland", "set": "Immortal", "slot": "Short", "name": "Immortal Short", "extraHealth": "1M", "hpMulti": "2.5", "goldMulti": "1", "powerMulti": "1.25", "price": "500M"}, {"world": "Desertland", "set": "Immortal", "slot": "Boots", "name": "Immortal Boots", "extraHealth": "400K", "hpMulti": "2", "goldMulti": "1.25", "powerMulti": "1", "price": "400M"}, {"world": "Netherland", "set": "Obsidian", "slot": "Helmet", "name": "Obsidian Helmet", "extraHealth": "1.5M", "hpMulti": "2.75", "goldMulti": "1", "powerMulti": "1", "price": "700M"}, {"world": "Netherland", "set": "Obsidian", "slot": "Chestplate", "name": "Obsidian Chestplate", "extraHealth": "1.6M", "hpMulti": "2.5", "goldMulti": "1", "powerMulti": "1.25", "price": "850M"}, {"world": "Netherland", "set": "Obsidian", "slot": "Short", "name": "Obsidian Short", "extraHealth": "1.6M", "hpMulti": "2.75", "goldMulti": "1", "powerMulti": "1", "price": "850M"}, {"world": "Netherland", "set": "Obsidian", "slot": "Boots", "name": "Obsidian Boots", "extraHealth": "1M", "hpMulti": "2.25", "goldMulti": "1", "powerMulti": "1", "price": "700M"}, {"world": "Netherland", "set": "Nether", "slot": "Helmet", "name": "Nether Helmet", "extraHealth": "3M", "hpMulti": "3", "goldMulti": "1", "powerMulti": "1.25", "price": "4B"}, {"world": "Netherland", "set": "Nether", "slot": "Chestplate", "name": "Nether Chestplate", "extraHealth": "3.2M", "hpMulti": "2.75", "goldMulti": "1", "powerMulti": "1", "price": "4.5B"}, {"world": "Netherland", "set": "Nether", "slot": "Short", "name": "Nether Short", "extraHealth": "3.2M", "hpMulti": "2.75", "goldMulti": "1", "powerMulti": "1.25", "price": "4.5B"}, {"world": "Netherland", "set": "Nether", "slot": "Boots", "name": "Nether Boots", "extraHealth": "2M", "hpMulti": "2.5", "goldMulti": "1", "powerMulti": "1", "price": "4B"}, {"world": "Netherland", "set": "Hellfire", "slot": "Helmet", "name": "Hellguard", "extraHealth": "4.5M", "hpMulti": "3.5", "goldMulti": "1", "powerMulti": "1", "price": "15B"}, {"world": "Netherland", "set": "Hellfire", "slot": "Chestplate", "name": "Hellfire Chestplate", "extraHealth": "5M", "hpMulti": "3", "goldMulti": "1.5", "powerMulti": "1", "price": "20B"}, {"world": "Netherland", "set": "Hellfire", "slot": "Short", "name": "Hellfire Short", "extraHealth": "5M", "hpMulti": "3", "goldMulti": "1", "powerMulti": "1", "price": "20B"}, {"world": "Netherland", "set": "Hellfire", "slot": "Boots", "name": "Hellfire Boots", "extraHealth": "4.5M", "hpMulti": "2.5", "goldMulti": "1", "powerMulti": "1", "price": "15B"}, {"world": "Aqualand", "set": "Seashell", "slot": "Helmet", "name": "Seashell Helmet", "extraHealth": "6M", "hpMulti": "4", "goldMulti": "1", "powerMulti": "1", "price": "15B"}, {"world": "Aqualand", "set": "Seashell", "slot": "Chestplate", "name": "Seashell Chestplate", "extraHealth": "6M", "hpMulti": "3.25", "goldMulti": "1.75", "powerMulti": "1", "price": "20B"}, {"world": "Aqualand", "set": "Seashell", "slot": "Short", "name": "Seashell Short", "extraHealth": "5.5M", "hpMulti": "3.25", "goldMulti": "1", "powerMulti": "1", "price": "20B"}, {"world": "Aqualand", "set": "Seashell", "slot": "Boots", "name": "Seashell Boots", "extraHealth": "5.5M", "hpMulti": "2.75", "goldMulti": "1", "powerMulti": "1", "price": "15B"}, {"world": "Aqualand", "set": "Hydrostone", "slot": "Helmet", "name": "Hydrostone Helmet", "extraHealth": "7.5M", "hpMulti": "4.5", "goldMulti": "1", "powerMulti": "1.25", "price": "25B"}, {"world": "Aqualand", "set": "Hydrostone", "slot": "Chestplate", "name": "Hydrostone Chestplate", "extraHealth": "7M", "hpMulti": "3.5", "goldMulti": "1", "powerMulti": "1", "price": "30B"}, {"world": "Aqualand", "set": "Hydrostone", "slot": "Short", "name": "Hydrostone Short", "extraHealth": "6M", "hpMulti": "3.5", "goldMulti": "1", "powerMulti": "1.25", "price": "30B"}, {"world": "Aqualand", "set": "Hydrostone", "slot": "Boots", "name": "Hydrostone Boots", "extraHealth": "6.5M", "hpMulti": "3", "goldMulti": "1", "powerMulti": "1", "price": "20B"}, {"world": "Aqualand", "set": "Sea Guardian", "slot": "Helmet", "name": "Sea Guardian Helmet", "extraHealth": "8.5M", "hpMulti": "5", "goldMulti": "1", "powerMulti": "1.5", "price": "30B"}, {"world": "Aqualand", "set": "Sea Guardian", "slot": "Chestplate", "name": "Sea Guardian Chestplate", "extraHealth": "8.5M", "hpMulti": "4", "goldMulti": "1", "powerMulti": "1", "price": "50B"}, {"world": "Aqualand", "set": "Sea Guardian", "slot": "Short", "name": "Sea Guardian Short", "extraHealth": "6.5M", "hpMulti": "3.75", "goldMulti": "1", "powerMulti": "1.5", "price": "40B"}, {"world": "Aqualand", "set": "Sea Guardian", "slot": "Boots", "name": "Sea Guardian Boots", "extraHealth": "8M", "hpMulti": "3.5", "goldMulti": "1", "powerMulti": "1", "price": "25B"}, {"world": "Spaceland", "set": "Starfire", "slot": "Helmet", "name": "Starfire Helmet", "extraHealth": "9.5M", "hpMulti": "5.5", "goldMulti": "1.25", "powerMulti": "1.5", "price": "50B"}, {"world": "Spaceland", "set": "Starfire", "slot": "Chestplate", "name": "Starfire Chestplate", "extraHealth": "9.5M", "hpMulti": "4.5", "goldMulti": "1", "powerMulti": "1", "price": "50B"}, {"world": "Spaceland", "set": "Starfire", "slot": "Short", "name": "Starfire Short", "extraHealth": "7.5M", "hpMulti": "4.25", "goldMulti": "1", "powerMulti": "1.75", "price": "60B"}, {"world": "Spaceland", "set": "Starfire", "slot": "Boots", "name": "Starfire Boots", "extraHealth": "9M", "hpMulti": "3.75", "goldMulti": "1", "powerMulti": "1.25", "price": "40B"}, {"world": "Spaceland", "set": "Nova", "slot": "Helmet", "name": "Nova Helmet", "extraHealth": "9M", "hpMulti": "6", "goldMulti": "1", "powerMulti": "2", "price": "100B"}, {"world": "Spaceland", "set": "Nova", "slot": "Chestplate", "name": "Nova Chestplate", "extraHealth": "12M", "hpMulti": "5", "goldMulti": "1.25", "powerMulti": "1", "price": "250B"}, {"world": "Spaceland", "set": "Nova", "slot": "Short", "name": "Nova Short", "extraHealth": "8.5M", "hpMulti": "4.75", "goldMulti": "1.5", "powerMulti": "2.25", "price": "120B"}, {"world": "Spaceland", "set": "Nova", "slot": "Boots", "name": "Nova Boots", "extraHealth": "10M", "hpMulti": "4.25", "goldMulti": "1.25", "powerMulti": "1.25", "price": "200B"}, {"world": "Spaceland", "set": "Cosmic", "slot": "Helmet", "name": "Cosmic Helmet", "extraHealth": "10M", "hpMulti": "6.5", "goldMulti": "1.5", "powerMulti": "2.5", "price": "500B"}, {"world": "Spaceland", "set": "Cosmic", "slot": "Chestplate", "name": "Cosmic Chestplate", "extraHealth": "15M", "hpMulti": "5.5", "goldMulti": "1.5", "powerMulti": "1", "price": "500B"}, {"world": "Spaceland", "set": "Cosmic", "slot": "Short", "name": "Cosmic Short", "extraHealth": "10M", "hpMulti": "5.25", "goldMulti": "1.75", "powerMulti": "2.75", "price": "300B"}, {"world": "Spaceland", "set": "Cosmic", "slot": "Boots", "name": "Cosmic Boots", "extraHealth": "12M", "hpMulti": "4.5", "goldMulti": "1.5", "powerMulti": "1.5", "price": "500B"}, {"world": "Death World", "set": "Death", "slot": "Helmet", "name": "Death Helmet", "extraHealth": "15M", "hpMulti": "7.5", "goldMulti": "2", "powerMulti": "3", "price": "15T"}, {"world": "Death World", "set": "Death", "slot": "Chestplate", "name": "Death Chestplate", "extraHealth": "45M", "hpMulti": "6.5", "goldMulti": "2", "powerMulti": "2", "price": "100T"}, {"world": "Death World", "set": "Death", "slot": "Short", "name": "Death Short", "extraHealth": "15M", "hpMulti": "6", "goldMulti": "2", "powerMulti": "3", "price": "20T"}, {"world": "Death World", "set": "Death", "slot": "Boots", "name": "Death Boots", "extraHealth": "20M", "hpMulti": "5", "goldMulti": "2", "powerMulti": "2", "price": "10T"}, {"world": "Asgard", "set": "Stormborn", "slot": "Helmet", "name": "Stormborn Helmet", "extraHealth": "20M", "hpMulti": "8", "goldMulti": "2.5", "powerMulti": "3.5", "price": "100T"}, {"world": "Asgard", "set": "Stormborn", "slot": "Chestplate", "name": "Stormborn Chestplate", "extraHealth": "150M", "hpMulti": "7", "goldMulti": "2.5", "powerMulti": "2.5", "price": "1QT"}, {"world": "Asgard", "set": "Stormborn", "slot": "Short", "name": "Stormborn Short", "extraHealth": "100M", "hpMulti": "6.75", "goldMulti": "2.5", "powerMulti": "3.5", "price": "100T"}, {"world": "Asgard", "set": "Stormborn", "slot": "Boots", "name": "Stormborn Boots", "extraHealth": "100M", "hpMulti": "5.5", "goldMulti": "2.5", "powerMulti": "2.5", "price": "50T"}, {"world": "Asgard", "set": "Solarflare", "slot": "Helmet", "name": "Solarflare Helmet", "extraHealth": "30M", "hpMulti": "9", "goldMulti": "3", "powerMulti": "4", "price": "500T"}, {"world": "Asgard", "set": "Solarflare", "slot": "Chestplate", "name": "Solarflare Chestplate", "extraHealth": "500M", "hpMulti": "8", "goldMulti": "3", "powerMulti": "3", "price": "5QT"}, {"world": "Asgard", "set": "Solarflare", "slot": "Short", "name": "Solarflare Short", "extraHealth": "500M", "hpMulti": "7.5", "goldMulti": "3", "powerMulti": "4", "price": "500T"}, {"world": "Asgard", "set": "Solarflare", "slot": "Boots", "name": "Solarflare Boots", "extraHealth": "200M", "hpMulti": "6", "goldMulti": "3", "powerMulti": "3", "price": "250T"}, {"world": "Godyard", "set": "Graveborn", "slot": "Helmet", "name": "Graveborn Helmet", "extraHealth": "40M", "hpMulti": "9.5", "goldMulti": "3.5", "powerMulti": "4.5", "price": "未解明"}, {"world": "Godyard", "set": "Graveborn", "slot": "Chestplate", "name": "Graveborn Chestplate", "extraHealth": "750M", "hpMulti": "8.5", "goldMulti": "3.5", "powerMulti": "3.5", "price": "未解明"}, {"world": "Godyard", "set": "Graveborn", "slot": "Short", "name": "Graveborn Short", "extraHealth": "750M", "hpMulti": "8", "goldMulti": "3.75", "powerMulti": "4.75", "price": "未解明"}, {"world": "Godyard", "set": "Graveborn", "slot": "Boots", "name": "Graveborn Boots", "extraHealth": "300M", "hpMulti": "6.5", "goldMulti": "3.5", "powerMulti": "3.5", "price": "未解明"}, {"world": "Godyard", "set": "Mourner", "slot": "Helmet", "name": "Mourner's Helmet", "extraHealth": "50M", "hpMulti": "10", "goldMulti": "4", "powerMulti": "5", "price": "未解明"}, {"world": "Godyard", "set": "Mourner", "slot": "Chestplate", "name": "Mourner's Chestplate", "extraHealth": "1B", "hpMulti": "9", "goldMulti": "4", "powerMulti": "4", "price": "未解明"}, {"world": "Godyard", "set": "Mourner", "slot": "Short", "name": "Mourner's Short", "extraHealth": "1B", "hpMulti": "8.5", "goldMulti": "4.25", "powerMulti": "5.25", "price": "未解明"}, {"world": "Godyard", "set": "Mourner", "slot": "Boots", "name": "Mourner's Boots", "extraHealth": "400M", "hpMulti": "7", "goldMulti": "4", "powerMulti": "4", "price": "未解明"}, {"world": "Godyard", "set": "Eternal", "slot": "Helmet", "name": "Eternal Helmet", "extraHealth": "75M", "hpMulti": "11", "goldMulti": "5", "powerMulti": "6", "price": "未解明"}, {"world": "Godyard", "set": "Eternal", "slot": "Chestplate", "name": "Eternal Chestplate", "extraHealth": "2.5B", "hpMulti": "10", "goldMulti": "5", "powerMulti": "5", "price": "未解明"}, {"world": "Godyard", "set": "Eternal", "slot": "Short", "name": "Eternal Short", "extraHealth": "2B", "hpMulti": "10", "goldMulti": "5", "powerMulti": "6", "price": "未解明"}, {"world": "Godyard", "set": "Eternal", "slot": "Boots", "name": "Eternal Boots", "extraHealth": "600M", "hpMulti": "8", "goldMulti": "5", "powerMulti": "5", "price": "未解明"}], "enemies": [{"world": "Orkland", "name": "Roundhead", "hp": "100"}, {"world": "Orkland", "name": "Forest Orc", "hp": "2.5K"}, {"world": "Orkland", "name": "Bonechewer", "hp": "10K"}, {"world": "Sugarland", "name": "Cocoa Guardian", "hp": "15K"}, {"world": "Sugarland", "name": "Chocolate Knight", "hp": "50K"}, {"world": "Sugarland", "name": "Mallowbeast", "hp": "500K"}, {"world": "Iceworld", "name": "Ice King", "hp": "1M"}, {"world": "Desertland", "name": "Spiked Tortoise", "hp": "250K"}, {"world": "Desertland", "name": "Cursed Stone", "hp": "500K"}, {"world": "Desertland", "name": "Mummy", "hp": "2M"}, {"world": "Netherland", "name": "Giant Moai", "hp": "3M"}, {"world": "Netherland", "name": "Lava Rock", "hp": "20M"}, {"world": "Netherland", "name": "Nether Lord", "hp": "100M"}, {"world": "Heaven", "name": "Zeus", "hp": "800M"}, {"world": "Aqualand", "name": "Crokora", "hp": "100M"}, {"world": "Aqualand", "name": "Hydrino", "hp": "300M"}, {"world": "Aqualand", "name": "Temple Guardian", "hp": "500M"}, {"world": "Spaceland", "name": "Bouugo", "hp": "1B"}, {"world": "Spaceland", "name": "Anaxion", "hp": "3B"}, {"world": "Spaceland", "name": "Xenomor", "hp": "6B"}, {"world": "Dragon World", "name": "Dragon Guardian", "hp": "5B"}, {"world": "Dragon World", "name": "Dragon", "hp": "100B"}, {"world": "Death World", "name": "Reaper", "hp": "3T"}, {"world": "Asgard", "name": "Thrones", "hp": "1T"}, {"world": "Asgard", "name": "Seraphim", "hp": "5T"}, {"world": "Asgard", "name": "The Rival", "hp": "100T"}, {"world": "Godyard", "name": "Wargmaw", "hp": "3T"}, {"world": "Godyard", "name": "Lornblade", "hp": "25T"}, {"world": "Godyard", "name": "Mordolith", "hp": "500T"}], "quests": [{"world": "Orkland", "description": "Roundhead×5 (250 Gold) -> Forest Orc×10 (1K Gold) -> Bonechewer×15 (5K Gold)"}, {"world": "Sugarland", "description": "Cocoa Guardian×15 (25K Gold) -> Chocolate Knight×20 (100K Gold) -> Mallowbeast×25 (500K Gold)"}, {"world": "Iceworld", "description": "Ice King×15 (2.5M Gold)"}, {"world": "Desertland", "description": "Spiked Tortoise×20 (10M Gold) -> Cursed Stone×25 (50M Gold) -> Mummy×30 (250M Gold)"}, {"world": "Netherland", "description": "Giant Moai×25 (1B Gold) -> Lava Rock×30 (5B Gold) -> Nether Lord×35 (25B Gold)"}, {"world": "Heaven", "description": "Zeus×10 (150B Gold)"}, {"world": "Aqualand", "description": "Crokora / Hydrino / Temple Guardian ×30〜50 (1T〜10T Gold)"}, {"world": "Spaceland", "description": "Bouugo / Anaxion / Xenomor ×40〜60 (50T〜500T Gold)"}, {"world": "Death World", "description": "Reaper × 666体 -> 1QT Gold"}, {"world": "Asgard", "description": "The Rival × 100体 -> 5QT Gold"}, {"world": "Godyard", "description": "Mordolith × 100体 -> 50QT Gold"}], "trade": [{"category": "Sword", "item": "Dragon's Poison", "low": "600QT", "high": "800QT", "unit": "QT", "refLevel": 5, "worthless": false, "note": ""}, {"category": "Sword", "item": "Death's Scythe", "low": null, "high": null, "unit": "QT", "refLevel": 1, "worthless": true, "note": "価値無し"}, {"category": "Sword", "item": "Solbrand", "low": "3QNT", "high": "3QNT", "unit": "QNT", "refLevel": 5, "worthless": false, "note": ""}, {"category": "Sword", "item": "Soulkeeper's Blade", "low": "5QNT", "high": "5QNT", "unit": "QNT", "refLevel": 5, "worthless": false, "note": ""}, {"category": "Sword", "item": "Dragon's Devil", "low": "13QNT", "high": "15QNT", "unit": "QNT", "refLevel": 1, "worthless": false, "note": ""}, {"category": "Sword", "item": "Divinity Edge", "low": "35QNT", "high": "40QNT", "unit": "QNT", "refLevel": 1, "worthless": false, "note": ""}, {"category": "Sword", "item": "Last Horizon", "low": "63QNT", "high": "63QNT", "unit": "QNT", "refLevel": 1, "worthless": false, "note": ""}, {"category": "Shield", "item": "Dragon's Anger", "low": "525QT", "high": "740QT", "unit": "QT", "refLevel": 5, "worthless": false, "note": ""}, {"category": "Shield", "item": "Death's Shield", "low": null, "high": null, "unit": "QT", "refLevel": 1, "worthless": true, "note": "価値無し"}, {"category": "Shield", "item": "Sunward Bulwark", "low": "3QNT", "high": "3QNT", "unit": "QNT", "refLevel": 5, "worthless": false, "note": ""}, {"category": "Shield", "item": "Sealguard", "low": "7QNT", "high": "7QNT", "unit": "QNT", "refLevel": 5, "worthless": false, "note": ""}, {"category": "Shield", "item": "Dragon's Soul", "low": "9QNT", "high": "9.5QNT", "unit": "QNT", "refLevel": 1, "worthless": false, "note": ""}, {"category": "Shield", "item": "Asgardian Aegis", "low": "23QNT", "high": "34QNT", "unit": "QNT", "refLevel": 1, "worthless": false, "note": ""}, {"category": "Shield", "item": "Final Bastion", "low": "80QNT", "high": "85QNT", "unit": "QNT", "refLevel": 1, "worthless": false, "note": ""}, {"category": "EpicPet", "item": "Peppy", "low": "1QT", "high": "1QT", "unit": "QT", "refLevel": 1, "worthless": false, "note": ""}, {"category": "EpicPet", "item": "Blue Axolotl", "low": "10QT", "high": "10QT", "unit": "QT", "refLevel": 1, "worthless": false, "note": ""}, {"category": "EpicPet", "item": "Pengoo", "low": "15QT", "high": "15QT", "unit": "QT", "refLevel": 1, "worthless": false, "note": ""}, {"category": "EpicPet", "item": "Leo", "low": "25QT", "high": "35QT", "unit": "QT", "refLevel": 1, "worthless": false, "note": ""}, {"category": "EpicPet", "item": "Phoenix", "low": "20QT", "high": "20QT", "unit": "QT", "refLevel": 1, "worthless": false, "note": ""}, {"category": "EpicPet", "item": "Octoo", "low": "20QT", "high": "20QT", "unit": "QT", "refLevel": 1, "worthless": false, "note": ""}, {"category": "EpicPet", "item": "Xen", "low": "30QT", "high": "40QT", "unit": "QT", "refLevel": 1, "worthless": false, "note": ""}, {"category": "EpicPet", "item": "Inferno", "low": "60QT", "high": "90QT", "unit": "QT", "refLevel": 1, "worthless": false, "note": ""}, {"category": "EpicPet", "item": "Runix", "low": "500QT", "high": "600QT", "unit": "QT", "refLevel": 1, "worthless": false, "note": ""}, {"category": "XPet", "item": "XPeppy", "low": "170.00QT", "high": "230.00QT", "unit": "QT", "refLevel": 1, "worthless": false, "note": "「前後」価格は±15%程度"}, {"category": "XPet", "item": "XAxolotl", "low": "637.50QT", "high": "862.50QT", "unit": "QT", "refLevel": 1, "worthless": false, "note": "「前後」価格は±15%程度"}, {"category": "XPet", "item": "XPengoo", "low": "0.85QNT", "high": "1.15QNT", "unit": "QNT", "refLevel": 1, "worthless": false, "note": "「前後」価格は±15%程度"}, {"category": "XPet", "item": "XLeo", "low": "1.615QNT", "high": "2.185QNT", "unit": "QNT", "refLevel": 1, "worthless": false, "note": "「前後」価格は±15%程度"}, {"category": "XPet", "item": "XPhoenix", "low": "1.870QNT", "high": "2.530QNT", "unit": "QNT", "refLevel": 1, "worthless": false, "note": "「前後」価格は±15%程度"}, {"category": "XPet", "item": "XOctoo", "low": "2.55QNT", "high": "3.45QNT", "unit": "QNT", "refLevel": 1, "worthless": false, "note": "「前後」価格は±15%程度"}, {"category": "XPet", "item": "XXen", "low": "3.40QNT", "high": "4.60QNT", "unit": "QNT", "refLevel": 1, "worthless": false, "note": "「前後」価格は±15%程度"}, {"category": "XPet", "item": "XInferno", "low": "5.95QNT", "high": "8.05QNT", "unit": "QNT", "refLevel": 1, "worthless": false, "note": "「前後」価格は±15%程度"}, {"category": "XPet", "item": "XRunix", "low": "97.75QNT", "high": "132.25QNT", "unit": "QNT", "refLevel": 1, "worthless": false, "note": "「前後」価格は±15%程度"}, {"category": "Ore", "item": "Coal", "low": "2QT", "high": "2QT", "unit": "QT", "refLevel": 1, "worthless": false, "note": ""}, {"category": "Ore", "item": "Emerald", "low": "10QT", "high": "10QT", "unit": "QT", "refLevel": 1, "worthless": false, "note": ""}, {"category": "Ore", "item": "Diamond", "low": "50QT", "high": "50QT", "unit": "QT", "refLevel": 1, "worthless": false, "note": ""}, {"category": "Ore", "item": "Ruby", "low": "40QT", "high": "40QT", "unit": "QT", "refLevel": 1, "worthless": false, "note": ""}, {"category": "Ore", "item": "Gold", "low": "200QT", "high": "200QT", "unit": "QT", "refLevel": 1, "worthless": false, "note": ""}, {"category": "Smelted", "item": "Coal", "low": "70QT", "high": "70QT", "unit": "QT", "refLevel": 1, "worthless": false, "note": ""}, {"category": "Smelted", "item": "Emerald", "low": "350QT", "high": "450QT", "unit": "QT", "refLevel": 1, "worthless": false, "note": ""}, {"category": "Smelted", "item": "Diamond", "low": "1.9QNT", "high": "2.1QNT", "unit": "QNT", "refLevel": 1, "worthless": false, "note": ""}, {"category": "Smelted", "item": "Ruby", "low": "2.2QNT", "high": "2.4QNT", "unit": "QNT", "refLevel": 1, "worthless": false, "note": ""}, {"category": "Smelted", "item": "Gold", "low": "11QNT", "high": "12.8QNT", "unit": "QNT", "refLevel": 1, "worthless": false, "note": ""}], "refining": [{"name": "Coal", "hp": "500B", "refine": "35%", "withQT": "70%", "enchant": "Flame"}, {"name": "Emerald", "hp": "2.5T", "refine": "27%", "withQT": "55%", "enchant": "Thorns"}, {"name": "Diamond", "hp": "10T", "refine": "20%", "withQT": "40%", "enchant": "Looting"}, {"name": "Ruby", "hp": "10T", "refine": "12%", "withQT": "25%", "enchant": "Freeze"}, {"name": "Gold", "hp": "25T", "refine": "10%", "withQT": "20%", "enchant": "Fortune"}]};
+const MAX_LV = 20;
+
+/* ----- 多言語 ----- */
+const T = {
+  ja: {
+    pTitle:'プレイヤー情報', pBasic:'基本', pSword:'剣', pShield:'盾', pPets:'ペット（最大3体）', pArmor:'防具（部位ごと）',
+    pName:'名前（任意）', level:'レベル', power:'パワー', gold:'ゴールド', sword:'剣', shield:'盾', itemLv:'レベル（1〜20）',
+    enchant:'エンチャント', enchantLv:'エンチャントLv', pet:'ペット', petNote:'装備するペットを選びます（最大3体）。',
+    slotHelmet:'ヘルメット', slotChest:'チェストプレート', slotShort:'ショート', slotBoots:'ブーツ',
+    armorNote:'部位ごとに選べます。セット単位で揃える場合も、同じセットの部位を選んでください。',
+    pNote:'ここで入力した情報は、あとから👤ボタンでいつでも変更できます。', pSave:'保存して始める', pCancel:'戻る', pBtn:'👤 プレイヤー情報',
+    warn:'数値は公開wiki等をもとにしています。公式情報ではありません。',
+    myInfo:'あなたの情報', equipTotal:'現在の装備の合計', sumNote:'単純な足し算です。ゲーム内で複数の装備がどう合算されるかは、一部未確認です。',
+    playerCalc:'体力と攻撃（計算）', hpNote:'体力：基礎体力 = 100 + 10 × (Lv−1)²（Lv1〜10とLv5213で確認）。合計 = 基礎体力 × (1 + 武器・盾・防具の体力倍率) + 防具の体力（加算）。',
+    category:'種類', item:'装備', compareTitle:'装備の計算・比較', lvNote:'武器・盾は、レベルごとに基礎値の25%ずつ加算されます（非複利）。',
+    typeSword:'剣', typeShield:'盾', dmg:'攻撃力（ダメージ）', prot:'防御力（ダメージ防御）', hpMulti:'体力倍率', goldMulti:'ゴールド倍率',
+    dmMulti:'ダメージ倍率', powMulti:'パワー倍率', spdMulti:'スピード倍率', sell:'売値（ゴールド）', current:'現在',
+    hpBase:'基礎体力', hpTotal:'体力（合計）', hit:'1ヒットダメージ', dps:'DPS', absorbV:'ダメージ吸収', none:'なし', unknown:'—',
+    idleTitle:'放置＆狩場ナビ', enemy:'敵', idleHours:'放置時間（時間）', startLevel:'現在のレベル', startXp:'現在の経験値',
+    idleNote:'経験値は敵の体力×0.484、必要経験値は 4L³+6L²+4L+1 で計算しています。',
+    idleKills:'討伐数', idleXp:'獲得経験値', idleLv:'到達レベル', idleSec:'1体あたりの時間', idleGain:'上がったレベル数',
+    gachaEgg:'🥚 卵ガチャ（ペット）', gachaDrop:'🎲 ドロップガチャ（武器・盾）', eggWorld:'卵のワールド', pulls:'回数', pull:'引く',
+    gachaNote:'確率はデータベースの値をそのまま使っています。ドロップは、1回ごとに独立して判定しています。',
+    tradeTitle:'トレード査定', quantity:'数量', tLevel:'武器・盾のレベル', offer:'提示する価格（例：410QT）',
+    tradeNote:'価格帯は、データベースの値をもとにしています。武器・盾の価格は、基準の剣・盾とレベル・攻撃力・体力/ダメージ倍率から計算しています。',
+    upgradeTitle:'強化・逆算', fromLv:'現在のレベル', toLv:'目標レベル', upgradeNote:'強化の成功率は 0.52・0.48・0.36・0.32 を使っています。',
+    dexTitle:'統合図鑑', world:'ワールド', rarity:'レア度', search:'検索', notesTitle:'攻略メモ', dexNote:'「—」は未確認です。',
+    weapon:'剣', shield2:'盾', pets:'ペット', armor:'防具', enemies:'敵', quests:'クエスト', ores:'鉱石', refining:'精錬', trades:'交易',
+    name:'名前', source:'入手先', drop:'ドロップ率', none2:'該当なし', rarityCol:'レア度', wcol:'ワールド', ench:'エンチャント'
+  },
+  en: {
+    pTitle:'Player Info', pBasic:'Basic', pSword:'Sword', pShield:'Shield', pPets:'Pets (up to 3)', pArmor:'Armor (per slot)',
+    pName:'Name (optional)', level:'Level', power:'Power', gold:'Gold', sword:'Sword', shield:'Shield', itemLv:'Level (1–20)',
+    enchant:'Enchant', enchantLv:'Enchant Lv', pet:'Pet', petNote:'Pick up to 3 equipped pets.',
+    slotHelmet:'Helmet', slotChest:'Chestplate', slotShort:'Short', slotBoots:'Boots',
+    armorNote:'Pick each slot. For a full set, pick the same set in each slot.',
+    pNote:'You can change this later with the 👤 button.', pSave:'Save & start', pCancel:'Back', pBtn:'👤 Player Info',
+    warn:'Numbers are based on public wikis. Not official.',
+    myInfo:'Your info', equipTotal:'Current equipment total', sumNote:'Simple sums.',
+    playerCalc:'HP & attack (calculated)', hpNote:'HP: base = 100 + 10 × (Lv−1)² (confirmed at Lv1–10 and Lv5213). Total = base × (1 + weapon/shield/armor HP multi) + armor HP (flat).',
+    category:'Type', item:'Item', compareTitle:'Item calculator & comparison', lvNote:'Swords and shields gain 25% of base stats per level (not compounded).',
+    typeSword:'Sword', typeShield:'Shield', dmg:'Damage power', prot:'Damage protection', hpMulti:'Health multi', goldMulti:'Gold multi',
+    dmMulti:'Damage multi', powMulti:'Power multi', spdMulti:'Speed multi', sell:'Sell price (Gold)', current:'Current',
+    hpBase:'Base HP', hpTotal:'HP (total)', hit:'Damage per hit', dps:'DPS', absorbV:'Damage absorb', none:'None', unknown:'—',
+    idleTitle:'Idle & Hunting Guide', enemy:'Enemy', idleHours:'Idle time (hours)', startLevel:'Current level', startXp:'Current XP',
+    idleNote:'XP per kill = enemy HP × 0.484. XP needed = 4L³+6L²+4L+1.',
+    idleKills:'Kills', idleXp:'XP gained', idleLv:'Final level', idleSec:'Time per kill', idleGain:'Levels gained',
+    gachaEgg:'🥚 Egg gacha (pets)', gachaDrop:'🎲 Drop gacha (swords & shields)', eggWorld:'Egg world', pulls:'Pulls', pull:'Pull',
+    gachaNote:'Odds come from the database. Each drop is judged independently.',
+    tradeTitle:'Trade Check', quantity:'Quantity', tLevel:'Weapon/shield level', offer:'Your offer (e.g. 410QT)',
+    tradeNote:'Price ranges come from the database. Weapon/shield prices are calculated from the reference item, level, attack, and HP/damage multis.',
+    upgradeTitle:'Upgrade & Reverse Calc', fromLv:'Current level', toLv:'Target level', upgradeNote:'Success odds: 0.52, 0.48, 0.36, 0.32.',
+    dexTitle:'Encyclopedia', world:'World', rarity:'Rarity', search:'Search', notesTitle:'Notes', dexNote:'"—" = unknown.',
+    weapon:'Swords', shield2:'Shields', pets:'Pets', armor:'Armor', enemies:'Enemies', quests:'Quests', ores:'Ores', refining:'Refining', trades:'Trade',
+    name:'Name', source:'Source', drop:'Drop rate', none2:'No results', rarityCol:'Rarity', wcol:'World', ench:'Enchant'
+  }
+};
+const store = {
+  get(k) { try { return localStorage.getItem(k); } catch (e) { return null; } },
+  set(k, v) { try { localStorage.setItem(k, v); } catch (e) {} }
+};
+let lang = store.get('sm17_lang') || 'ja';
+function applyTheme() { document.body.classList.toggle('light', store.get('sm17_theme') === 'light'); }
+function toggleTheme() { store.set('sm17_theme', store.get('sm17_theme') === 'light' ? 'dark' : 'light'); applyTheme(); }
+applyTheme();
+const t = (k) => (lang && T[lang][k]) || T.ja[k] || k;
+const L = (ja, en) => (lang === 'en' ? en : ja);
+
+const TABS = [
+  ['pg-calc', () => L('💥 総合計算機','💥 Calculator')],
+  ['pg-idle', () => L('🧭 放置＆狩場','🧭 Idle & Hunting')],
+  ['pg-gacha', () => L('🎲 模擬ガチャ','🎲 Mock Gacha')],
+  ['pg-trade', () => L('💰 トレード査定','💰 Trade Check')],
+  ['pg-upgrade', () => L('⛏️ 強化・逆算','⛏️ Upgrade')],
+  ['pg-dex', () => L('📖 図鑑＆メモ','📖 Encyclopedia')]
+];
+
+/* ----- 数値 ----- */
+const SUF = {K:1e3,M:1e6,B:1e9,T:1e12,QT:1e15,QNT:1e18,SXT:1e21,SPT:1e24,OCT:1e27,NON:1e30};
+function parseNum(v) {
+  if (typeof v === 'number') return v;
+  if (v == null) return 0;
+  const s = String(v).trim().replace(/,/g,'').toUpperCase();
+  if (!s) return 0;
+  const m = s.match(/^([+-]?\d*\.?\d+)\s*(NON|OCT|SPT|SXT|QNT|QT|K|M|B|T)?$/);
+  if (!m) { const n = Number(s); return Number.isFinite(n) ? n : 0; }
+  return Number(m[1]) * (SUF[m[2]] || 1);
+}
+function pctNum(s) { if (s == null) return null; const m = String(s).match(/^\s*([\d.]+)\s*%/); return m ? Number(m[1]) : null; }
+function fmt(n) {
+  if (n === null || n === undefined || !Number.isFinite(n)) return t('unknown');
+  if (n === 0) return '0';
+  const units = [[1e30,'NON'],[1e27,'OCT'],[1e24,'SPT'],[1e21,'SXT'],[1e18,'QNT'],[1e15,'QT'],[1e12,'T'],[1e9,'B'],[1e6,'M'],[1e3,'K']];
+  for (const [v,u] of units) if (Math.abs(n) >= v) { const x = n / v; let r = x >= 100 ? x.toFixed(0) : x.toFixed(2); if (r.includes('.')) r = r.replace(/\.?0+$/,''); return r + u; }
+  return String(Math.round(n * 100) / 100);
+}
+const mx = (n) => (Math.round((n || 0) * 100) / 100) + 'x';
+const clampLv = (v) => Math.min(MAX_LV, Math.max(1, Math.floor(+v || 1)));
+const factorial = (n) => { let r = 1; for (let i = 2; i <= n; i++) r *= i; return r; };
+const sum = (arr, f) => arr.reduce((a, x) => a + f(x), 0);
+
+/* ----- 体力（検証済み） ----- */
+const HP_FORMULA = {
+  base: (lv) => 100 + 10 * Math.pow(Math.max(1, lv) - 1, 2),
+  total: (lv, mult, flat) => HP_FORMULA.base(lv) * (1 + mult) + flat
+};
+/* 経験値 */
+const expNeed = (lv) => 4 * lv ** 3 + 6 * lv ** 2 + 4 * lv + 1;
+/* 累計EXP: Lv N に到達するまでの合計 = N⁴ − 1（expNeed の和が望遠鏡和になる） */
+const totalXpAtLevel = (lv) => Math.pow(Math.max(1, lv), 4) - 1;
+/* 実測（ユーザー報告）：入手Power・経験値はどちらも与ダメージに比例
+   KPOW: 1.83T ÷ 1ヒットダメージ7.28B（Power 410QT・ソウルキーパーズブレードLv3）
+
+   KXP : 3T ダメージで 1.4716T EXP（Lv5214 219B → Lv5216 556B） */
+const KPOW = 1; /* 入手Power = 1ヒットダメージ × (1 + 防具Power倍率 + ペットPower)。剣あり 1.83T／剣・盾なし 約43B の実測と一致 */
+const KXP = 0.4905;
+
+/* ----- 装備 ----- */
+function lvFactor(l) { return 1 + 0.25 * (clampLv(l) - 1); }
+function findItem(name) { return DB.weapons.find(x => x.name === name) || DB.shields.find(x => x.name === name) || null; }
+function itemStats(name, lv) {
+  const it = findItem(name);
+  const z = { dmg:0, prot:0, hp:0, gold:0, dm:0, sell:0, type:null, item:null };
+  if (!it) return z;
+  const f = lvFactor(lv);
+  const isSword = DB.weapons.includes(it);
+  return {
+    dmg: isSword ? parseNum(it.attack) * f : 0,
+    dm: isSword ? 0 : parseNum(it.attack) * f,
+    prot: parseNum(it.absorb) * f,
+    hp: parseNum(it.hp) * f,
+    gold: parseNum(it.gold) * f,
+    sell: parseNum(it.sell),
+    type: isSword ? 'sword' : 'shield',
+    item: it
+  };
+}
+function armorTotals(armor) {
+  const a = { extra:0, hpm:0, gold:0, power:0, pieces:[] };
+  for (const slot of ['Helmet','Chestplate','Short','Boots']) {
+    const p = DB.armor.find(x => x.name === (armor || {})[slot] && x.slot === slot);
+    if (!p) continue;
+    a.extra += parseNum(p.extraHealth); a.hpm += parseNum(p.hpMulti);
+    a.gold += parseNum(p.goldMulti); a.power += parseNum(p.powerMulti);
+    a.pieces.push(p.name);
+  }
+  return a;
+}
+function petsOf(p) { return p.pets.map(n => DB.pets.find(x => x.name === n)).filter(Boolean); }
+
+/* 装備全体（プレイヤー情報から） */
+function equipOf(p) {
+  const sw = itemStats(p.sword, p.slv), sh = itemStats(p.shield, p.shlv);
+  const pets = petsOf(p);
+  const pg = sum(pets, x => parseNum(x.gold)), pp = sum(pets, x => parseNum(x.power)), ps = sum(pets, x => parseNum(x.speed));
+  const ar = armorTotals(p.armor);
+  const hpMult = sw.hp + sh.hp;
+  const hpTotal = HP_FORMULA.total(p.level, hpMult + ar.hpm, ar.extra);
+  const flame = p.ench === 'flame' ? ({1:1/3,2:5/8,3:1}[clampLv(p.elv)] || 0) : 0;
+  const base = (sw.dmg + 2 * Math.sqrt(Math.max(0, p.power)) + 1) * (1 + sh.dm);
+  const hit = base * (1 + flame); /* 1ヒット（炎上の合計込み） */
+  const flameTick = p.ench === 'flame' ? ({1:1/9,2:1/8,3:1/7}[clampLv(p.elv)] || 0) : 0; /* 炎上1回ぶん（毎秒2回入る） */
+  const hitsPerSec = 1 + 0.5 * Math.pow(Math.max(1, p.level), 1 / 8); /* 攻撃速度（毎秒のヒット数）: 1 + 0.5 × レベル^(1/8)・未検証 */
+  const dps = (base + base * flameTick) * hitsPerSec; /* DPS = (基本ヒット + 炎上1回ぶん) × 毎秒ヒット数 */
+  const speed = 1 + ps;
+  return {
+    sw, sh, pets, pg, pp, ps, ar, hpMult, hpTotal,
+    hit, dps, speed, hitsPerSec,
+    powerHit: hit * KPOW * (1 + ar.power + pp), xpHit: hit * KXP,
+    goldMult: 1 + sw.gold + sh.gold + pg + ar.gold,
+    powMult: 1 + pp + ar.power,
+    absorb: sw.prot + sh.prot
+  };
+}
+
+/* ----- プロフィール ----- */
+const DEFAULT_PROFILE = { name:'', level:1, power:0, gold:0, sword:'', slv:1, ench:'none', elv:1, shield:'', shlv:1, pets:['','',''], armor:{Helmet:'',Chestplate:'',Short:'',Boots:''} };
+let profile = Object.assign({}, DEFAULT_PROFILE, (() => { try { return JSON.parse(store.get('sm_v1_profile') || 'null'); } catch (e) { return null; } })() || {});
+profile.armor = Object.assign({Helmet:'',Chestplate:'',Short:'',Boots:''}, profile.armor || {});
+const ENCH = [['none','なし','None'],['flame','Flame（炎・鉱石: Coal）','Flame (Coal)'],['thorns','Thorns（トゲ・鉱石: Emerald）','Thorns (Emerald)'],['looting','Looting（戦利品・鉱石: Diamond）','Looting (Diamond)'],['freeze','Freeze（凍結・鉱石: Ruby）','Freeze (Ruby)'],['fortune','Fortune（幸運・鉱石: Gold）','Fortune (Gold)']];
+
+function setLang(l) {
+  lang = l; store.set('sm17_lang', l);
+  document.documentElement.lang = l;
+  document.getElementById('langOverlay').classList.add('hidden');
+  applyLang();
+  openProfile(true);
+}
+function openLang() { document.getElementById('langOverlay').classList.remove('hidden'); }
+
+function applyLang() {
+  document.querySelectorAll('[data-i18n]').forEach(el => el.textContent = t(el.dataset.i18n));
+  document.getElementById('pTitle').textContent = t('pTitle');
+  document.getElementById('pCancel').textContent = t('pCancel');
+  const nav = document.getElementById('tabs');
+  nav.innerHTML = TABS.map(([id, label]) => `<button data-tab="${id}">${label()}</button>`).join('') +
+    `<button onclick="openProfile(false)">${L('👤 プレイヤー','👤 Player')}</button><button onclick="openLang()">🌐</button>`;
+  nav.querySelectorAll('button[data-tab]').forEach(b => b.addEventListener('click', () => showTab(b.dataset.tab)));
+  showTab(document.querySelector('section.page.active') ? document.querySelector('section.page.active').id : 'pg-calc');
+  fillAll();
+  renderAll();
+}
+function showTab(id) {
+  document.querySelectorAll('section.page').forEach(s => s.classList.toggle('active', s.id === id));
+  document.querySelectorAll('#tabs button[data-tab]').forEach(b => b.classList.toggle('active', b.dataset.tab === id));
+}
+
+function openProfile(first) {
+  fillProfileForm();
+  document.getElementById('profile').classList.remove('hidden');
+  document.getElementById('pCancel').classList.toggle('hidden', !!first);
+}
+function closeProfile() { document.getElementById('profile').classList.add('hidden'); }
+function fillProfileForm() {
+  const p = profile;
+  document.getElementById('p_name').value = p.name;
+  document.getElementById('p_level').value = p.level;
+  document.getElementById('p_power').value = fmt(p.power);
+  document.getElementById('p_gold').value = fmt(p.gold);
+  document.getElementById('p_sword').value = p.sword;
+  document.getElementById('p_slv').value = p.slv;
+  document.getElementById('p_ench').value = p.ench;
+  document.getElementById('p_elv').value = p.elv;
+  document.getElementById('p_shield').value = p.shield;
+  document.getElementById('p_shlv').value = p.shlv;
+  [0,1,2].forEach(i => document.getElementById('p_pet' + i).value = p.pets[i] || '');
+  document.getElementById('p_ah').value = p.armor.Helmet || '';
+  syncSet();
+  document.getElementById('p_ac').value = p.armor.Chestplate || '';
+  document.getElementById('p_as').value = p.armor.Short || '';
+  document.getElementById('p_ab').value = p.armor.Boots || '';
+  showArmorSum();
+}
+function autoFill() {
+  document.getElementById('c_type').value = 'sword';
+  fillCalcItems();
+  document.getElementById('c_lv').value = profile.slv;
+  document.getElementById('u_item').value = profile.sword;
+  document.getElementById('u_from').value = profile.slv;
+  document.getElementById('t_lv').value = profile.slv;
+  document.getElementById('i_level').value = profile.level;
+  document.getElementById('i_xp').value = 0;
+  document.getElementById('i_target').value = profile.level + 1;
+}
+function saveProfile() {
+  profile = {
+    name: document.getElementById('p_name').value.trim(),
+    level: Math.max(1, Math.floor(+document.getElementById('p_level').value || 1)),
+    power: Math.max(0, parseNum(document.getElementById('p_power').value)),
+    gold: Math.max(0, parseNum(document.getElementById('p_gold').value)),
+    sword: document.getElementById('p_sword').value,
+    slv: clampLv(document.getElementById('p_slv').value),
+    ench: document.getElementById('p_ench').value,
+    elv: +document.getElementById('p_elv').value || 1,
+    shield: document.getElementById('p_shield').value,
+    shlv: clampLv(document.getElementById('p_shlv').value),
+    pets: [0,1,2].map(i => document.getElementById('p_pet' + i).value),
+    armor: { Helmet: document.getElementById('p_ah').value, Chestplate: document.getElementById('p_ac').value, Short: document.getElementById('p_as').value, Boots: document.getElementById('p_ab').value }
+  };
+  store.set('sm_v1_profile', JSON.stringify(profile));
+  closeProfile();
+  autoFill();
+  renderAll();
+}
+function applySet() {
+  const set = document.getElementById('p_aset').value;
+  [['p_ah','Helmet'],['p_ac','Chestplate'],['p_as','Short'],['p_ab','Boots']].forEach(([id, slot]) => {
+    const piece = set ? DB.armor.find(x => x.set === set && x.slot === slot) : null;
+    document.getElementById(id).value = piece ? piece.name : '';
+  });
+  showArmorSum();
+}
+function syncSet() {
+  const names = [['p_ah','Helmet'],['p_ac','Chestplate'],['p_as','Short'],['p_ab','Boots']].map(([id]) => document.getElementById(id).value);
+  const pieces = names.map(n => DB.armor.find(x => x.name === n)).filter(Boolean);
+  const same = pieces.length === 4 && pieces.every(x => x.set === pieces[0].set);
+  document.getElementById('p_aset').value = same ? pieces[0].set : '';
+  showArmorSum();
+}
+function showArmorSum() {
+  const el = document.getElementById('armorSum');
+  const a = armorTotals({ Helmet: document.getElementById('p_ah').value, Chestplate: document.getElementById('p_ac').value, Short: document.getElementById('p_as').value, Boots: document.getElementById('p_ab').value });
+  el.textContent = `${L('防具の体力（加算）','Armor HP (flat)')}: ${fmt(a.extra)} / ${L('体力倍率','HP multi')}: ${mx(a.hpm)} / ${L('ゴールド倍率','Gold multi')}: ${mx(a.gold)} / ${L('パワー倍率','Power multi')}: ${mx(a.power)}`;
+}
+
+/* ----- 選択肢 ----- */
+const opt = (v, label) => `<option value="${v}">${label}</option>`;
+function fillAll() {
+  const swords = DB.weapons, shields = DB.shields;
+  document.getElementById('p_sword').innerHTML = `<option value="">${L('武器なし','No weapon')}</option>` + swords.map(i => opt(i.name, i.name)).join('');
+  document.getElementById('p_shield').innerHTML = `<option value="">${L('盾なし','No shield')}</option>` + shields.map(i => opt(i.name, i.name)).join('');
+  document.getElementById('p_ench').innerHTML = ENCH.map(e => opt(e[0], lang === 'en' ? e[2] : e[1])).join('');
+  const petOpts = `<option value="">${t('none')}</option>` + DB.pets.map(p => opt(p.name, p.name)).join('');
+  [0,1,2].forEach(i => document.getElementById('p_pet' + i).innerHTML = petOpts);
+  const sets = [...new Map(DB.armor.map(x => [x.world + '|' + x.set, x])).values()];
+  document.getElementById('p_aset').innerHTML = `<option value="">${t('none')}</option>` + sets.map(x => opt(x.set, `${x.world} · ${x.set}`)).join('');
+  document.getElementById('p_aset').onchange = applySet;
+  ['p_ah','p_ac','p_as','p_ab'].forEach((id, i) => {
+    const slot = ['Helmet','Chestplate','Short','Boots'][i];
+    document.getElementById(id).onchange = syncSet;
+    document.getElementById(id).innerHTML = `<option value="">${t('none')}</option>` + DB.armor.filter(x => x.slot === slot)
+      .map(x => opt(x.name, `${x.world} · ${x.set} · ${x.name}`)).join('');
+  });
+  document.getElementById('c_type').innerHTML = opt('sword', t('typeSword')) + opt('shield', t('typeShield'));
+  fillCalcItems();
+  const worlds = [...new Set(DB.enemies.map(e => e.world))];
+  document.getElementById('i_enemy').innerHTML = DB.enemies.map((e, i) => opt(i, `${e.world} · ${e.name} (HP ${e.hp})`)).join('');
+  document.getElementById('i_drop').innerHTML = DB.weapons.concat(DB.shields)
+    .filter(x => pctNum(x.chance) !== null).map(x => opt(x.name, `${x.name} (${x.chance})`)).join('');
+  document.getElementById('g_drop_item').innerHTML = DB.weapons.concat(DB.shields)
+    .filter(x => pctNum(x.chance) !== null).map(x => opt(x.name, `${x.name} (${x.chance})`)).join('');
+  const eggWorlds = [...new Set(DB.pets.map(p => p.world))];
+  document.getElementById('g_egg_world').innerHTML = eggWorlds.map(w => opt(w, w)).join('');
+  fillEggPets();
+  document.getElementById('t_item').innerHTML = DB.weapons.concat(DB.shields).map(x => opt(x.name, `${x.name} (${x.world})`)).join('');
+  document.getElementById('t_item').value = "Soulkeeper's Blade";
+  document.getElementById('t_ench').innerHTML = ENCH.map(e => opt(e[0], lang === 'en' ? e[2] : e[1])).join('');
+  document.getElementById('u_item').innerHTML = DB.weapons.concat(DB.shields).map(x => opt(x.name, x.name)).join('');
+  document.getElementById('d_cat').innerHTML = [['weapon',t('weapon')],['shield',t('shield2')],['pets',t('pets')],['armor',t('armor')],['enemies',t('enemies')],['quests',t('quests')],['ores',t('ores')],['refining',t('refining')],['trades',t('trades')]]
+    .map(([v,l]) => opt(v, l)).join('');
+  document.getElementById('d_world').innerHTML = `<option value="all">${L('すべて','All')}</option>` + worlds.map(w => opt(w, w)).join('');
+  document.getElementById('notes').value = store.get('sm17_notes') || '';
+}
+function fillCalcItems() {
+  const type = document.getElementById('c_type').value || 'sword';
+  const cur = type === 'sword' ? profile.sword : profile.shield;
+  const sel = document.getElementById('c_item');
+  const list = type === 'sword' ? DB.weapons : DB.shields;
+  sel.innerHTML = list.map(i => opt(i.name, i.name)).join('');
+  sel.value = cur;
+}
+
+/* ----- 描画 ----- */
+function renderAll() {
+  if (!lang) return;
+  renderSummary(); renderEquip(); renderCalc(); renderPlayer(); renderIdle(); renderEgg(); renderTrade(); renderUpgrade(); renderDex();
+}
+function renderSummary() {
+  const name = profile.name ? `${profile.name} / ` : '';
+  const pets = profile.pets.filter(Boolean).join(', ') || t('none');
+  const ench = ENCH.find(e => e[0] === profile.ench);
+  const pieces = Object.values(profile.armor).filter(Boolean).join(' / ') || t('none');
+  document.getElementById('profileSummary').innerHTML =
+    `${name}${L('レベル','Lv')} ${profile.level} / ${L('パワー','Power')} ${fmt(profile.power)} / ${L('ゴールド','Gold')} ${fmt(profile.gold)}<br>
+     ${t('typeSword')}: ${profile.sword ? `${profile.sword} Lv${profile.slv}` : L('武器なし','No weapon')} (${lang==='en'?ench[2]:ench[1]} ${profile.ench !== 'none' ? 'Lv' + profile.elv : ''})<br>
+     ${t('typeShield')}: ${profile.shield ? `${profile.shield} Lv${profile.shlv}` : L('盾なし','No shield')}<br>
+     ${t('pets')}: ${pets}<br>
+     ${t('armor')}: ${pieces}`;
+}
+function renderEquip() {
+  const e = equipOf(profile);
+  document.getElementById('equipOut').innerHTML = `
+    <div class="row"><span>${t('dmg')}</span><b>${fmt(e.sw.dmg)}</b></div>
+    <div class="row"><span>${t('prot')}</span><b>${fmt(e.sw.prot + e.sh.prot)}</b></div>
+    <div class="row"><span>${t('hpMulti')}</span><b>${mx(e.hpMult + e.ar.hpm)}</b></div>
+    <div class="row"><span>${t('goldMulti')}</span><b>${mx(e.goldMult)}</b></div>
+    <div class="row"><span>${t('dmMulti')}</span><b>${mx(e.sh.dm)}</b></div>
+    <div class="row"><span>${L('パワー倍率','Power multi')}</span><b>${mx(e.powMult)}</b></div>
+    <div class="row"><span>${t('spdMulti')}</span><b>${mx(e.ps)}</b></div>`;
+}
+function renderCalc() {
+  if (!lang) return;
+  const type = document.getElementById('c_type').value;
+  const name = document.getElementById('c_item').value;
+  const lv = clampLv(document.getElementById('c_lv').value);
+  const s = itemStats(name, lv);
+  const curName = type === 'sword' ? profile.sword : profile.shield;
+  const curLv = type === 'sword' ? profile.slv : profile.shlv;
+  const cs = itemStats(curName, curLv);
+  const d = (a, b) => { const diff = a - b; const cls = diff > 0 ? 'diff-pos' : diff < 0 ? 'diff-neg' : ''; return `<b class="${cls}">${diff > 0 ? '+' : ''}${fmt(Math.round(diff*100)/100)}</b>`; };
+  document.getElementById('calcOut').innerHTML = `
+    <div class="row"><span>${name} <span class="r-${s.item ? s.item.rarity : ''}">${s.item ? s.item.rarity : ''}</span></span><b>Lv${lv}</b></div>
+    <div class="row"><span>${t('dmg')}</span><b>${fmt(s.dmg)}</b></div>
+    <div class="row"><span>${t('prot')}</span><b>${fmt(s.prot)}</b></div>
+    <div class="row"><span>${t('hpMulti')}</span><b>${mx(s.hp)}</b></div>
+    <div class="row"><span>${t('goldMulti')}</span><b>${mx(s.gold)}</b></div>
+    <div class="row"><span>${t('dmMulti')}</span><b>${mx(s.dm)}</b></div>
+    <div class="row"><span>${t('sell')}</span><b>${fmt((s.sell || 0) * Math.pow(2, lv - 1))}</b></div>
+    <h3>${t('current')}: ${curName} Lv${curLv}</h3>
+    <div class="row"><span>${t('dmg')}</span>${d(s.dmg, cs.dmg)}</div>
+    <div class="row"><span>${t('prot')}</span>${d(s.prot, cs.prot)}</div>
+    <div class="row"><span>${t('hpMulti')}</span>${d(s.hp, cs.hp)}</div>
+    <div class="row"><span>${t('goldMulti')}</span>${d(s.gold, cs.gold)}</div>
+    <div class="row"><span>${t('dmMulti')}</span>${d(s.dm, cs.dm)}</div>`;
+}
+function renderPlayer() {
+  const e = equipOf(profile);
+  document.getElementById('playerOut').innerHTML = `
+    <div class="row"><span>${t('hpBase')}</span><b>${fmt(HP_FORMULA.base(profile.level))}</b></div>
+    <div class="row"><span>${t('hpTotal')}</span><b>${fmt(e.hpTotal)}</b></div>
+    <div class="row"><span>${t('hit')}</span><b>${fmt(e.hit)}</b></div>
+    <div class="row"><span>${t('dps')}</span><b>${fmt(e.dps)}</b></div>
+    <div class="row"><span>${L('1ヒットの入手Power','Power per hit')}</span><b>${fmt(e.powerHit)}</b></div>
+    <div class="row"><span>${L('1ヒットの経験値','XP per hit')}</span><b>${fmt(e.xpHit)}</b></div>
+    <div class="row"><span>${L('ダメージ吸収','Damage absorb')}</span><b>${fmt(e.absorb)}</b></div>`;
+}
+
+/* 放置＆狩場 */
+function fmtTime(sec) {
+  if (!Number.isFinite(sec)) return t('unknown');
+  if (sec < 60) return `${Math.round(sec)}s`;
+  if (sec < 3600) return `${Math.floor(sec / 60)}m ${Math.round(sec % 60)}s`;
+  if (sec < 86400) return `${Math.floor(sec / 3600)}h ${Math.floor((sec % 3600) / 60)}m`;
+  return `${fmt(Math.floor(sec / 86400))}d ${Math.floor((sec % 86400) / 3600)}h`;
+}
+
+/* 卵ガチャ */
+function fillEggPets() {
+  // 卵ワールドが変わったら、再描画のみ
+  renderEgg();
+}
+function weightedPick(list, weightOf) {
+  const total = list.reduce((a, x) => a + weightOf(x), 0);
+  if (total <= 0) return null;
+  let r = Math.random() * total;
+  for (const x of list) { r -= weightOf(x); if (r < 0) return x; }
+  return list[list.length - 1];
+}
+let eggHistory = {};
+function renderEgg() {
+  if (!lang) return;
+  const w = document.getElementById('g_egg_world').value;
+  const pool = DB.pets.filter(p => p.world === w && pctNum(p.chance) !== null);
+  document.getElementById('eggOut').innerHTML = pool.length
+    ? pool.map(p => `<span class="chip r-${p.rarity}">${p.name} ${p.chance}</span>`).join('')
+    : `<span class="note">${t('none2')}</span>`;
+}
+function runEgg() {
+  const w = document.getElementById('g_egg_world').value;
+  const n = +document.getElementById('g_egg_n').value;
+  const pool = DB.pets.filter(p => p.world === w && pctNum(p.chance) !== null);
+  const counts = {};
+  for (let i = 0; i < n; i++) {
+    const p = weightedPick(pool, x => pctNum(x.chance));
+    if (p) counts[p.name] = (counts[p.name] || 0) + 1;
+  }
+  document.getElementById('eggOut').innerHTML = Object.entries(counts)
+    .sort((a, b) => b[1] - a[1])
+    .map(([k, v]) => `<span class="chip">${k} × ${fmt(v)}（${(v / n * 100).toFixed(2)}%）</span>`).join('') || `<span class="note">${t('none2')}</span>`;
+}
+function runDrop() {
+  const name = document.getElementById('g_drop_item').value;
+  const it = findItem(name);
+  const n = +document.getElementById('g_drop_n').value;
+  const p = (pctNum(it && it.chance) || 0) / 100;
+  let hits = 0;
+  for (let i = 0; i < n; i++) if (Math.random() < p) hits++;
+  document.getElementById('dropOut').innerHTML = `
+    <span class="chip">${name}</span>
+    <span class="chip">${t('pulls')}: ${fmt(n)}</span>
+    <span class="chip">${L('出現','Dropped')}: ${fmt(hits)}（${n ? (hits / n * 100).toFixed(2) : 0}%）</span>
+    <span class="chip">${L('理論値','Expected')}: ${(p * 100).toFixed(4)}%</span>`;
+}
+
+/* トレード */
+function idleEnemyDrops(enemyName) {
+  return DB.weapons.concat(DB.shields).filter(x => x.drop.split(',').map(v => v.trim()).includes(enemyName));
+}
+function renderIdle() {
+  if (!lang) return;
+  const enemy = DB.enemies[+document.getElementById('i_enemy').value] || DB.enemies[0];
+  const mode = document.getElementById('i_mode').value;
+  ['time','kills','level','item'].forEach(m => { document.getElementById('wrap_' + m).style.display = (m === mode) ? '' : 'none'; });
+  const drops = idleEnemyDrops(enemy.name);
+  const dsel = document.getElementById('i_drop');
+  const prev = dsel.value;
+  dsel.innerHTML = drops.map(x => opt(x.name, `${x.name} (${x.chance})`)).join('') || `<option value="">${t('none')}</option>`;
+  if (drops.some(x => x.name === prev)) dsel.value = prev;
+
+  const startLv = Math.max(1, Math.floor(+document.getElementById('i_level').value || 1));
+  const inLevelXp = Math.max(0, parseNum(document.getElementById('i_xp').value));
+  const e = equipOf(profile);
+  const hp = parseNum(enemy.hp);
+  const hit = Math.max(1, e.hit);
+  const hitsPerKill = Math.max(1, Math.ceil(hp / hit));
+  const secPerKill = hitsPerKill / 2;
+  const xpPerHit = hit * KXP;
+  const xpPerKill = hitsPerKill * xpPerHit;
+  const totalStart = totalXpAtLevel(startLv) + inLevelXp;
+  const hitsNow = Math.ceil((totalXpAtLevel(startLv + 1) - totalStart) / xpPerHit);
+
+  let kills = NaN, secs = NaN, goalRows = '';
+  if (mode === 'time') {
+    const hours = Math.max(0, +document.getElementById('i_hours').value || 0);
+    secs = hours * 3600; kills = Math.floor(secs / secPerKill);
+  } else if (mode === 'kills') {
+    kills = Math.max(0, Math.floor(+document.getElementById('i_kills').value || 0));
+    secs = kills * secPerKill;
+  } else if (mode === 'level') {
+    const target = Math.max(1, Math.floor(+document.getElementById('i_target').value || 1));
+    const need = Math.max(0, totalXpAtLevel(target) - totalStart);
+    kills = Math.ceil(need / xpPerKill); secs = kills * secPerKill;
+    goalRows = `<div class="row"><span>${L(`Lv ${target} まで`,`To Lv ${target}`)}</span><b>${fmtTime(secs)}</b></div>`;
+  } else if (mode === 'item') {
+    const drop = drops.find(x => x.name === dsel.value);
+    const p = drop ? pctNum(drop.chance) / 100 : NaN;
+    kills = 1 / p; secs = kills * secPerKill;
+    goalRows = `<div class="row"><span>${L('期待出現までの討伐数（1討伐 = 確率 ' + (drop ? drop.chance : '—') + ' と仮定）','Expected kills (assumes chance per kill)')}</span><b>${fmt(kills)}</b></div>`;
+  }
+  const gainedXp = kills * xpPerKill;
+  const totalEnd = totalStart + gainedXp;
+  const finite = Number.isFinite(totalEnd) && Number.isFinite(xpPerHit) && xpPerHit > 0;
+  const endLv = finite ? Math.max(startLv, Math.floor(Math.pow(totalEnd + 1, 0.25))) : startLv;
+  const hitsEnd = finite ? Math.ceil((totalXpAtLevel(endLv + 1) - totalEnd) / xpPerHit) : NaN;
+
+  document.getElementById('idleOut').innerHTML = `
+    <div class="row"><span>${L('現在の累計経験値（Lv⁴−1 + レベル内EXP）','Current total XP (Lv⁴−1 + in-level XP)')}</span><b>${fmt(totalStart)}</b></div>
+    <div class="row"><span>${L('1ヒットあたりEXP','XP per hit')}</span><b>${fmt(xpPerHit)}</b></div>
+    <div class="row"><span>${L('次のLvまでの必要ヒット数（現在）','Hits to next level (now)')}</span><b>${fmt(hitsNow)}</b></div>
+    <div class="row"><span>${t('idleSec')}</span><b>${fmtTime(secPerKill)} (${fmt(hitsPerKill)} hit)</b></div>
+    ${goalRows}
+    <div class="row"><span>${t('idleKills')}</span><b>${fmt(kills)}</b></div>
+    <div class="row"><span>${L('かかる時間','Time needed')}</span><b>${fmtTime(secs)}</b></div>
+    <div class="row"><span>${t('idleXp')}</span><b>${fmt(gainedXp)}</b></div>
+    <div class="row"><span>${t('idleLv')}</span><b>Lv ${endLv}</b></div>
+    <div class="row"><span>${t('idleGain')}</span><b>${endLv - startLv}</b></div>
+    <div class="row"><span>${L('次のLvまでの必要ヒット数（終了後）','Hits to next level (end)')}</span><b>${fmt(hitsEnd)}</b></div>`;
+}
+function fmtRatio(r) { return (r < 0.01 ? r.toExponential(2) : r.toFixed(2)) + 'x'; }
+
+/* ---- トレード査定（草案式・基準: ソウルキーパーズブレード Lv1 ≈ 150QT） ----
+   1Lv価値 = K × 強さ × R（R = 1/√ドロップ率%）。強さ: 武器=攻撃力、盾=吸収（absorb）
+   Lvごとに2.5倍（仮）: 価値 = 1Lv価値 × 2.5^(Lv−1)
+   エンチャ加算 = 鉱石の定価 × 成功率（精錬率）。Lv(I〜III)による違いは未反映 */
+const TRADE_LV_MULT = 2.5; /* 1Lvごとの価値倍率（仮定・実機で確認） */
+const TRADE_BASE_LV1 = 150e15; /* 基準: ソウルキーパーズブレード Lv1 ≈ 150QT */
+const ENCH_VALUE = {
+  flame:   { ore:'Coal（石炭）',          price:70e15,   rate:35, cats:['Sword'] },
+  thorns:  { ore:'Emerald（エメラルド）',  price:400e15,  rate:27, cats:['Shield'] },
+  looting: { ore:'Diamond（ダイヤ）',     price:2e18,    rate:20, cats:['Sword','Shield'] },
+  freeze:  { ore:'Ruby（ルビー）',        price:2.3e18,  rate:12, cats:['Sword'] },
+  fortune: { ore:'Gold（金）',            price:11.9e18, rate:10, cats:['Shield'] }
+};
+/* 強さ: 武器 = (攻撃力+吸収) × (1+HP倍率) × (1+ゴールド倍率)
+         盾   = 吸収 × (1+ダメージ倍率) × (1+HP倍率) × (1+ゴールド倍率) */
+function tradeParts(it, lv = 1) {
+  const isW = DB.weapons.includes(it), f = lvFactor(lv);
+  return { isW, atk: parseNum(it.attack) * f, absorb: parseNum(it.absorb) * f, hp: parseNum(it.hp), gold: parseNum(it.gold) };
+}
+function tradeStrength(it, lv = 1) {
+  if (!it) return 0;
+  const q = tradeParts(it, lv);
+  if (q.isW) return (q.atk + q.absorb) * (1 + q.hp) * (1 + q.gold);
+  return q.absorb * (1 + q.atk) * (1 + q.hp) * (1 + q.gold);
+}
+function tradeK() {
+  const soul = findItem("Soulkeeper's Blade");
+  return TRADE_BASE_LV1 / (tradeStrength(soul) * tradeRarity(soul));
+}
+function tradeRarity(it) { const c = pctNum(it.chance); return c ? 1 / Math.sqrt(c) : 1; }
+function tradeKind(it) { return DB.weapons.includes(it) ? 'Sword' : 'Shield'; }
+function tradeValue(it, lv, ench) {
+  const base1 = tradeK() * tradeStrength(it) * tradeRarity(it);
+  const scaled = base1 * Math.pow(TRADE_LV_MULT, Math.max(1, lv) - 1);
+  const ev = ENCH_VALUE[ench];
+  const enchOk = ev && ev.cats.includes(tradeKind(it));
+  const add = enchOk ? ev.price * ev.rate / 100 : 0;
+  return { base1, scaled, add, enchOk, value: scaled + add };
+}
+function renderTrade() {
+  if (!lang) return;
+  const cand = findItem(document.getElementById('t_item').value);
+  if (!cand) return;
+  const qty = Math.max(1, Math.floor(+document.getElementById('t_qty').value || 1));
+  const lv = clampLv(document.getElementById('t_lv').value);
+  const U = document.getElementById('t_unit').value === 'gold' ? 0.01 : 1; /* ゴールド = パワー ÷ 100（目安） */
+  const unitL = U === 1 ? L('パワー','Power') : L('ゴールド','Gold');
+  const offer = parseNum(document.getElementById('t_offer').value);
+  const ench = document.getElementById('t_ench').value;
+  const v = tradeValue(cand, lv, ench);
+  const loT = v.value * qty * U, hiT = v.value * qty * U;
+  const buyMax = loT * 0.85;
+  let cls, label;
+  if (offer <= buyMax) { cls = 'good'; label = L('買い（買値が参考価格の85%以下）','Buy (at or below 85% of reference)'); }
+  else if (offer <= hiT * 1.05) { cls = 'mid'; label = L('相場並み（参考価格の範囲内）','Market price (within reference range)'); }
+  else { cls = 'bad'; label = L('高い（値切り推奨）','Too expensive (negotiate)'); }
+  const ownStr = tradeStrength(findItem(profile.sword) || {});
+  const ownLine = (DB.weapons.includes(cand) && profile.sword && DB.weapons.includes(findItem(profile.sword)))
+    ? `<div class="row"><span>${L(`自分の剣（${profile.sword} Lv${profile.slv}）との攻撃力比`,`Attack vs your sword (${profile.sword} Lv${profile.slv})`)}</span><b>${fmtRatio(itemStats(cand.name, lv).dmg / Math.max(1, itemStats(profile.sword, profile.slv).dmg))}</b></div>` : '';
+  const enchNote = (ench !== 'none' && !v.enchOk)
+    ? `<div class="note">${L('このエンチャは、この種類（武器/盾）には付きません。加算しません。','This enchant does not apply to this item type. Not added.')}</div>` : '';
+  const enchRow = (ench !== 'none' && v.enchOk)
+    ? `<div class="row"><span>${L(`エンチャ加算（${ENCH_VALUE[ench].ore} 定価 × 成功率 ${ENCH_VALUE[ench].rate}%）`,`Enchant add (${ENCH_VALUE[ench].ore} × ${ENCH_VALUE[ench].rate}%)`)}</span><b>${fmt(v.add * U)}</b></div>` : '';
+  document.getElementById('tradeOut').innerHTML = `
+    <div class="row"><span>${L(`${DB.weapons.includes(cand) ? '攻撃力 + 吸収' : '吸収（盾）'}（Lv${lv}・×${lvFactor(lv).toFixed(2)}）`,`${DB.weapons.includes(cand) ? 'Attack + absorb' : 'Absorb (shield)'} (Lv${lv}, x${lvFactor(lv).toFixed(2)})`)}</span><b>${fmt(tradeParts(cand, lv).isW ? tradeParts(cand, lv).atk + tradeParts(cand, lv).absorb : tradeParts(cand, lv).absorb)}</b></div>
+    ${DB.weapons.includes(cand) ? '' : `<div class="row"><span>${L('ダメージ倍率（盾）','Damage multi (shield)')}</span><b>×${fmt(1 + tradeParts(cand, lv).atk / lvFactor(lv))}</b></div>`}
+    <div class="row"><span>${L('HP倍率 / ゴールド倍率','HP multi / Gold multi')}</span><b>×${fmt(1 + tradeParts(cand, lv).hp)} / ×${fmt(1 + tradeParts(cand, lv).gold)}</b></div>
+    <div class="row"><span>${L(`強さ（合成値・Lv${lv}）`,`Strength (combined, Lv${lv})`)}</span><b>${fmt(tradeStrength(cand, lv))}</b></div>
+    <div class="row"><span>${L('ドロップ率補正 1/√率%','Drop-rate factor 1/√%')}</span><b>${tradeRarity(cand).toFixed(3)}（${cand.chance}）</b></div>
+    <div class="row"><span>${L(`Lv1の価値（${unitL}）`,`Value at Lv1 (${unitL})`)}</span><b>${fmt(v.base1 * U)}</b></div>
+    <div class="row"><span>${L(`Lv${lv}の価値（×${TRADE_LV_MULT}^(Lv−1)・${unitL}）`,`Value at Lv${lv} (x${TRADE_LV_MULT}^(Lv-1), ${unitL})`)}</span><b>${fmt(v.scaled * U)}</b></div>
+    ${enchRow}
+    ${ownLine}
+    <div class="row"><span>${L(`参考価格（${unitL}・数量込み）`,`Reference (${unitL}, x qty)`)}</span><b>${fmt(loT)}</b></div>
+    <div class="row"><span>${L('買値の上限目安（85%）','Max buy price (85%)')}</span><b>${fmt(buyMax)}</b></div>
+    <div class="row"><span>${L(`提示（あなたが払う額・${unitL}）`,`Your price (${unitL})`)}</span><b>${fmt(offer)}</b></div>
+    <div class="verdict ${cls}">${label}</div>
+    ${enchNote}
+    <div class="note">${L(`草案式。基準: ソウルキーパーズブレード Lv1 ≈ 150QT（係数 K=${tradeK().toExponential(2)}）。Lvごと${TRADE_LV_MULT}倍（仮）、エンチャ加算は鉱石定価×成功率。エンチャのLv(I〜III)は未反映。`,`Draft. Baseline: Soulkeeper's Blade Lv1 ≈ 150QT (K=${tradeK().toExponential(2)}). ${TRADE_LV_MULT}x per level (assumed). Enchant Lv (I-III) not reflected.`)}</div>`;
+}
+
+/* 強化 */
+function renderUpgrade() {
+  if (!lang) return;
+  const name = document.getElementById('u_item').value;
+  const it = findItem(name);
+  if (!it) return;
+  const from = clampLv(document.getElementById('u_from').value);
+  let to = clampLv(document.getElementById('u_to').value);
+  if (to < from) { to = from; document.getElementById('u_to').value = from; }
+  const total = factorial(to);
+  const additional = Math.max(0, total / factorial(from) - 1);
+  document.getElementById('upgradeOut').innerHTML = `
+    <div class="row"><span>${L('必要な同名アイテム（合計）','Copies needed (total)')}</span><b>${fmt(total)}</b></div>
+    <div class="row"><span>${L('追加で必要な数','Additional copies')}</span><b>${fmt(additional)}</b></div>
+    <div class="row"><span>${L(`目標レベル（Lv${to}）の売値（パワー）`,`Sell price at Lv${to} (Power)`)}</span><b>${fmt(tradeValue(it, to, 'none').value)}</b></div>`;
+}
+
+/* 図鑑 */
+function renderDex() {
+  if (!lang) return;
+  const cat = document.getElementById('d_cat').value;
+  const world = document.getElementById('d_world').value;
+  const q = document.getElementById('d_search').value.trim().toLowerCase();
+  const match = (name, w) => (!q || String(name).toLowerCase().includes(q)) && (world === 'all' || w === world);
+  const head = document.getElementById('dexHead'), body = document.getElementById('dexBody');
+  const H = (cols) => `<tr>${cols.map(c => `<th>${c}</th>`).join('')}</tr>`;
+  const R = (cells) => `<tr>${cells.map(c => `<td>${c}</td>`).join('')}</tr>`;
+  let rows = [];
+  if (cat === 'weapon' || cat === 'shield') {
+    const list = cat === 'weapon' ? DB.weapons : DB.shields;
+    head.innerHTML = H([t('name'), t('wcol'), t('rarityCol'), t('dmg'), t('prot'), t('hpMulti'), t('goldMulti'), t('dmMulti'), t('drop'), t('sell'), t('source')]);
+    rows = list.filter(i => match(i.name, i.world)).map(i => R([
+      `${i.name}${i.note ? '<span class="tag">!</span>' : ''}`, i.world, `<span class="r-${i.rarity}">${i.rarity}</span>`,
+      fmt(parseNum(i.attack) * (cat === 'weapon' ? 1 : 0)), fmt(parseNum(i.absorb)), mx(parseNum(i.hp)), mx(parseNum(i.gold)),
+      mx(cat === 'shield' ? parseNum(i.attack) : 0), i.chance || t('unknown'), fmt(parseNum(i.sell)), `<span class="wrap">${i.drop || t('unknown')}</span>`
+    ]));
+  } else if (cat === 'pets') {
+    head.innerHTML = H([t('name'), t('wcol'), t('rarityCol'), t('goldMulti'), t('powMulti'), t('spdMulti'), t('drop'), t('sell')]);
+    rows = DB.pets.filter(p => match(p.name, p.world)).map(p => R([p.name, p.world, `<span class="r-${p.rarity}">${p.rarity}</span>`, mx(parseNum(p.gold)), mx(parseNum(p.power)), mx(parseNum(p.speed)), p.chance || t('unknown'), fmt(parseNum(p.sell))]));
+  } else if (cat === 'armor') {
+    head.innerHTML = H([t('name'), t('wcol'), L('セット','Set'), L('部位','Slot'), L('体力（加算）','HP (flat)'), L('体力倍率','HP multi'), t('goldMulti'), t('powMulti'), L('価格','Price')]);
+    rows = DB.armor.filter(a => match(a.name, a.world)).map(a => R([a.name, a.world, a.set, a.slot, fmt(parseNum(a.extraHealth)), mx(parseNum(a.hpMulti)), mx(parseNum(a.goldMulti)), mx(parseNum(a.powerMulti)), a.price || t('unknown')]));
+  } else if (cat === 'enemies') {
+    head.innerHTML = H([t('name'), t('wcol'), 'HP']);
+    rows = DB.enemies.filter(e => match(e.name, e.world)).map(e => R([e.name, e.world, e.hp]));
+  } else if (cat === 'quests') {
+    head.innerHTML = H([t('wcol'), L('内容','Description')]);
+    rows = DB.quests.filter(x => match(x.description, x.world)).map(x => R([x.world, `<span class="wrap">${x.description}</span>`]));
+  } else if (cat === 'ores') {
+    head.innerHTML = H([t('name'), t('wcol'), 'HP', L('精錬率','Refine'), L('対象','Target'), L('エンチャント','Enchant'), L('効果','Effect')]);
+    rows = DB.ores.filter(o => match(o.name, o.world)).map(o => R([o.name, o.world, o.hp, o.refine, o.targets, o.enchant, `<span class="wrap">${o.effect}</span>`]));
+  } else if (cat === 'refining') {
+    head.innerHTML = H([t('name'), 'HP', L('精錬率','Refine'), L('QTでの精錬率','With QT'), L('エンチャント','Enchant')]);
+    rows = DB.refining.filter(r => match(r.name, '')).map(r => R([r.name, r.hp, r.refine, r.withQT, r.enchant]));
+  } else if (cat === 'trades') {
+    head.innerHTML = H([L('分類','Category'), L('アイテム','Item'), L('下限','Low'), L('上限','High'), L('基準Lv','Ref Lv'), L('注記','Note')]);
+    rows = DB.trade.filter(x => match(x.item, '')).map(x => R([x.category, x.item, x.low || t('unknown'), x.high || t('unknown'), x.refLevel, `<span class="wrap">${x.note || ''}</span>`]));
+  }
+  body.innerHTML = rows.join('') || `<tr><td>${t('none2')}</td></tr>`;
+}
+
+/* ----- 起動 ----- */
+document.getElementById('p_sword').addEventListener('change', () => {});
+if (lang) {
+  document.documentElement.lang = lang;
+  document.getElementById('langOverlay').classList.add('hidden');
+  applyLang();
+  openProfile(true);
+} else {
+  fillAll();
+}
+</script>
+<script type="module" src="https://static.cloudflareinsights.com/beacon.min.js/vce701823e78c4301a35b7e07294d87301792088814092" integrity="sha512-UKNk8GbxkABxKcXYuLkO16EleLGUkcvJWtpSNmExE0Too3ZaFAxTscNWEc1OdAv5/BikHawapSCaiD2XCmp+Bw==" data-cf-beacon='{"version":"2024.11.0","token":"1954b47c125f43f8b4338b3c4f804e4f","spa":2}' crossorigin="anonymous"></script>
+<script>(function(){function c(){var b=a.contentDocument||(a.contentWindow&&a.contentWindow.document);if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'a71e9cab2ecc4e34',t:'MTc5ODYwODIwMQ=='};var l=window.parent.location,o;try{o=new URL(l.origin).origin}catch(e){try{o=new URL(new URL(l.href).origin).origin}catch(e){o=''}}var u='/cdn-cgi/challenge-platform/scripts/jsd/main.js?ray=a71e9cab2ecc4e34',a=document.createElement('script');a.src=o?new URL(u,o).href:u;document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script></body>
+</html>
